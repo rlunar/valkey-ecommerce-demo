@@ -4,8 +4,8 @@ labels: [frontend, feature:flash-sales, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["24-flash-sales/02-deals-read-api", "19-storefront-api/02-catalog-and-search", "19-storefront-api/03-cart-and-coupons"]
 estimate: 3
-start: 2027-09-28
-due: 2027-09-30
+start: 2027-10-12
+due: 2027-10-14
 ---
 ## Context
 

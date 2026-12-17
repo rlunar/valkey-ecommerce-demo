@@ -4,8 +4,8 @@ labels: [backend, feature:sellers, tdd, database]
 milestone: "M6 Complete shop"
 depends_on: ["01-auth/02-sessions-and-csrf", "12-rate-limiting/01-rules-and-sync", "17-global-commerce/01-reference-data-and-config", "17-global-commerce/10-address-validation"]
 estimate: 4
-start: 2027-07-05
-due: 2027-07-08
+start: 2027-07-19
+due: 2027-07-22
 ---
 ## Context
 

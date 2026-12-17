@@ -4,8 +4,8 @@ labels: [frontend, feature:reviews, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["22-reviews/02-moderation-and-rating-projection", "21-staff-console/01-staff-shell"]
 estimate: 2
-start: 2027-10-06
-due: 2027-10-07
+start: 2027-10-20
+due: 2027-10-21
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [backend, feature:analytics, ops, observability, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["08-analytics/03-business-collector-and-hot-keys"]
 estimate: 1
-start: 2027-07-02
-due: 2027-07-02
+start: 2027-07-16
+due: 2027-07-16
 ---
 ## Context
 

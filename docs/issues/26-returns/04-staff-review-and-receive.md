@@ -4,8 +4,8 @@ labels: [backend, feature:returns, tdd, database, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["26-returns/02-return-requests", "26-returns/03-partial-refunds-provider", "18-ldap/03-staff-sign-in", "10-checkout/01-stock-gate-and-reconciler"]
 estimate: 4
-start: 2027-08-26
-due: 2027-08-31
+start: 2027-09-09
+due: 2027-09-14
 ---
 ## Context
 

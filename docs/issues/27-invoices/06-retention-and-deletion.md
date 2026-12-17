@@ -4,8 +4,8 @@ labels: [backend, feature:invoices, tdd, database]
 milestone: "M6 Complete shop"
 depends_on: ["27-invoices/05-download-and-orders-page", "17-global-commerce/08-export-and-delete"]
 estimate: 2
-start: 2027-10-11
-due: 2027-10-12
+start: 2027-10-25
+due: 2027-10-26
 ---
 ## Context
 

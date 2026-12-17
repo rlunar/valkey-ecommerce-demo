@@ -4,8 +4,8 @@ labels: [backend, feature:returns, tdd, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["26-returns/04-staff-review-and-receive", "00-platform/10-notification-consumer", "25-email/01-email-delivery", "25-email/04-order-emails"]
 estimate: 2
-start: 2027-10-08
-due: 2027-10-11
+start: 2027-10-22
+due: 2027-10-25
 ---
 ## Context
 

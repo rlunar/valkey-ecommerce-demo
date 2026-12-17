@@ -4,8 +4,8 @@ labels: [backend, feature:newsletter-contact, tdd, valkey, database]
 milestone: "M6 Complete shop"
 depends_on: ["25-email/01-email-delivery", "17-global-commerce/07-consent", "12-rate-limiting/01-rules-and-sync"]
 estimate: 4
-start: 2027-08-06
-due: 2027-08-11
+start: 2027-08-20
+due: 2027-08-25
 ---
 ## Context
 

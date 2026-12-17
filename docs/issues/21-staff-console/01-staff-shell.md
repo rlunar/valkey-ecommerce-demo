@@ -4,8 +4,8 @@ labels: [frontend, feature:staff-console, security, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["21-staff-console/02-staff-authz-and-audit", "18-ldap/03-staff-sign-in", "19-storefront-api/01-api-client-and-auth"]
 estimate: 3
-start: 2027-07-29
-due: 2027-08-02
+start: 2027-08-12
+due: 2027-08-16
 ---
 ## Context
 

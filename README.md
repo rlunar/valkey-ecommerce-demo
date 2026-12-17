@@ -8,18 +8,21 @@ This project provides a fully-featured e-commerce frontend that teams can extend
 
 ## Tech Stack
 
-**Frontend:**
-- React 18 (Vite)
-- React Router v6
-- Bootstrap 5 + SCSS
-- Phosphor Icons, React Slick, AOS animations
+**Frontend (today):**
+- React 18 (Vite 8), React Router, Bootstrap 5 + SCSS, Phosphor icon fonts, React Slick, AOS animations
+
+**Frontend (target, [ADRs 0018 to 0020](docs/design/README.md#architecture-decision-records), migration in [feature 30](docs/design/features/30-frontend-platform.md)):**
+- React 19.3 with the React Compiler, React Router 8 framework mode with build-time prerendering, static on S3 + CloudFront
+- TypeScript 7, API types generated from the backend's OpenAPI document
+- Bootstrap 5.3 Sass modules and native platform widgets (no jQuery), inline SVG icons, AVIF/WebP images
+- Biome, Vitest, Playwright with axe, size budgets in CI
 
 **Backend (to be implemented by teams):**
 - [Valkey Bundle](https://github.com/valkey-io/valkey-bundle) (all modules included)
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) (v16 or higher recommended)
+- [Node.js](https://nodejs.org/) 22 LTS (22.22 or later)
 - npm (comes with Node.js)
 - [Docker](https://www.docker.com/) (for running Valkey)
 

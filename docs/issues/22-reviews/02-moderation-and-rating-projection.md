@@ -4,8 +4,8 @@ labels: [backend, feature:reviews, tdd, database, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["22-reviews/01-schema-and-write-api", "00-platform/06-projector", "02-catalog/01-product-read-model", "18-ldap/03-staff-sign-in", "06-full-text-search/01-index-and-settings"]
 estimate: 5
-start: 2027-07-27
-due: 2027-08-02
+start: 2027-08-10
+due: 2027-08-16
 ---
 ## Context
 

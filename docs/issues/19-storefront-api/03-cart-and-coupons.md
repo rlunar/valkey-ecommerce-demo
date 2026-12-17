@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["19-storefront-api/01-api-client-and-auth", "03-cart-coupons/01-cart-items", "03-cart-coupons/05-apply-coupon", "03-cart-coupons/04-guest-cart-merge", "17-global-commerce/04-tax-and-shipping", "17-global-commerce/09-frontend-global"]
 estimate: 2
-start: 2027-04-07
-due: 2027-04-08
+start: 2027-04-20
+due: 2027-04-21
 ---
 ## Context
 

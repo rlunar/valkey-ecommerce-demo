@@ -4,8 +4,8 @@ labels: [backend, feature:returns, tdd, database]
 milestone: "M6 Complete shop"
 depends_on: ["26-returns/01-policy-schema-and-refund-math", "17-global-commerce/05-payment-provider", "10-checkout/03-payment-and-confirm", "00-platform/07-job-queue"]
 estimate: 3
-start: 2027-08-11
-due: 2027-08-13
+start: 2027-08-25
+due: 2027-08-27
 ---
 ## Context
 

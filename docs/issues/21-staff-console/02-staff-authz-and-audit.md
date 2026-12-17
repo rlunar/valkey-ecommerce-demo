@@ -4,8 +4,8 @@ labels: [backend, feature:staff-console, security, postgres, api, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["18-ldap/03-staff-sign-in", "00-platform/02-postgres-migrations", "12-rate-limiting/03-client-ip", "12-rate-limiting/01-rules-and-sync"]
 estimate: 4
-start: 2027-07-06
-due: 2027-07-09
+start: 2027-07-20
+due: 2027-07-23
 ---
 ## Context
 

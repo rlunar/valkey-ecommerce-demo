@@ -45,8 +45,23 @@ The facts marked **verified** were run against the container images listed below
 | Grafana | 13.3.2 | `grafana/grafana:13.3.2` | Dashboards. |
 | d3 | 7.9.2 | vendored in `docs/design/diagrams/d3.v7.min.js` | Interactive diagrams. |
 | Mermaid CLI | 12.2.0 | `@mermaid-js/mermaid-cli` | Validates every mermaid block in CI. |
+| Node.js | 22 LTS (≥ 22.22.0) | `node:22` in CI | Frontend build; React Router 8's minimum. |
+| React, React DOM | 19.3.1 | `react`, `react-dom` | With React Compiler 1.0 (`babel-plugin-react-compiler`, `@rolldown/plugin-babel` 0.3.2). ADR 0020. |
+| React Router | 8.5.5 | `react-router`, `@react-router/dev` | Framework mode, `ssr: false`, build-time prerender, SPA fallback. ADR 0018. |
+| Vite | 8.4.4 | `vite`, `@vitejs/plugin-react` 6.3.1 | Build and dev server; Lightning CSS 1.33 minifier. |
+| TypeScript | 7.0.2 | `typescript` | Strict, adopted file by file. ADR 0020. |
+| Bootstrap | 5.3.9 | `bootstrap` (Sass only, no JavaScript) | `sass` 1.108, `rtlcss` for the RTL twin. ADR 0019. |
+| Phosphor icons | 2.1.10 | `@phosphor-icons/react` (per-icon SSR imports) | Inline SVG. ADR 0019. |
+| i18next | 27.2.13 | `i18next`, `react-i18next` 18.0.3 | UI text (17/09). |
+| openapi-typescript / openapi-fetch | 7.13.0 / 0.17.0 | | API types from the backend's `openapi.json`; transport under `app/api/client.ts`. |
+| Biome | 2.6.11 | `@biomejs/biome` | Lint and format. |
+| Vitest, React Testing Library | 5.1.2, 16.3.3 | `vitest`, `@testing-library/react`, `jsdom` 31 | Unit and component tests. |
+| Playwright | 1.66.0 | `@playwright/test`, `@axe-core/playwright` 4.14.1 | End to end on Chromium, Firefox, WebKit; accessibility. |
+| knip, size-limit | 6.56.2, 14.3.0 | | Dead code; bundle budgets. |
+| sharp | 0.35.6 | `sharp` | AVIF/WebP variants in the catalog import. |
+| web-vitals | 6.2.3 | `web-vitals` | Field LCP, CLS, INP with consent. |
 
-Pin exact versions in `backend/pyproject.toml` and `uv.lock`. Upgrade with a Dependabot PR, never inside a feature PR.
+Pin exact versions in `backend/pyproject.toml` and `uv.lock`, and in `frontend/package-lock.json` (frontend versions checked on the npm registry 2026-12-17). Upgrade with a Dependabot PR, never inside a feature PR.
 
 ## 2. Architecture decisions
 
@@ -68,6 +83,10 @@ Pin exact versions in `backend/pyproject.toml` and `uv.lock`. Upgrade with a Dep
 | Testing | TDD, test pyramid, real containers for integration tests | [0014](adr/0014-tdd-test-strategy.md) |
 | Auth sessions | Opaque random token, hashed key in Valkey, cookie + CSRF | [0015](adr/0015-session-tokens.md) |
 | Global commerce | Minor-unit money + currency, destination tax, multilingual search and embeddings, opt-in consent | [0016](adr/0016-global-commerce.md) |
+| Transactional email | SES in AWS, Mailpit locally, `jobs:email`, hashed single-use tokens, suppression | [0017](adr/0017-transactional-email.md) |
+| Storefront rendering | React 19 + React Router 8 framework mode, `ssr: false`, prerendered catalog, SPA fallback, static on CloudFront | [0018](adr/0018-storefront-rendering-and-routing.md) |
+| Storefront UI layer | No jQuery or plugins; platform widgets, Bootstrap Sass modules, inline SVG icons, AVIF/WebP, CI budgets | [0019](adr/0019-lean-ui-and-assets.md) |
+| Storefront tooling | TypeScript 7, generated API types, router-native data, React Compiler, Biome, Vitest, Playwright | [0020](adr/0020-frontend-language-data-and-tooling.md) |
 
 ## 3. Where data lives
 
@@ -348,7 +367,7 @@ Each issue lists its tests before its implementation tasks. The pull request tha
 | Integration | pytest + testcontainers | `valkey/valkey-bundle:9.2-alpine`, `postgres:18`, `rustfs/rustfs:1.0.7`, `falkordb/falkordb:6.2.1-valkey` | Under 5 min |
 | Contract | pytest | Flask test client; responses validated against Pydantic models and the HACKATHON JSON contracts | Under 1 min |
 | Concurrency | pytest + threads | Real containers; for example 50 checkouts racing for 10 units | Part of integration |
-| Frontend | Jest, React Testing Library | `frontend/` | Existing suite |
+| Frontend | Vitest 5, React Testing Library 16; Playwright 1.66 + axe on Chromium, Firefox, WebKit; `size-limit` budgets (ADRs 0019, 0020) | `frontend/` (mock mode build) | Under 3 min |
 | Smoke | `scripts/smoke.sh` (gum) | Deployed environment | After each deploy |
 
 - Containers start once per test session; each test runs `FLUSHALL` on Valkey (which also drops indexes, so the fixture recreates them) and runs inside a PostgreSQL transaction that is rolled back.

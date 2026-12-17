@@ -10,7 +10,7 @@ Most bugs in this design would be wrong assumptions about Valkey 9.2 commands (f
 ## Decision
 
 - Every issue lists its tests first; the pull request shows them failing, then passing (conventions section 11).
-- Test pyramid: unit (pure functions, Hypothesis properties), integration (testcontainers 4.15.0 with `valkey/valkey-bundle:9.2-alpine`, `postgres:18`, `rustfs/rustfs:1.0.7`, `falkordb/falkordb:6.2.1-valkey`), contract (Flask test client against Pydantic models of the HACKATHON contracts), concurrency (threads racing on real containers), frontend (Jest), smoke (after deploy).
+- Test pyramid: unit (pure functions, Hypothesis properties), integration (testcontainers 4.15.0 with `valkey/valkey-bundle:9.2-alpine`, `postgres:18`, `rustfs/rustfs:1.0.7`, `falkordb/falkordb:6.2.1-valkey`), contract (Flask test client against Pydantic models of the HACKATHON contracts), concurrency (threads racing on real containers), frontend (Vitest and React Testing Library; Playwright with axe end to end, ADR 0020), smoke (after deploy).
 - Mocks only at third-party boundaries: payment provider, LLM, OpenSearch (the forwarder also has a nightly test against the real image).
 - CI runs on native ARM64 runners, the same architecture as production.
 - Coverage gate 85% lines on `src/shop`.

@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront-screens, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["19-storefront-api/04-checkout-orders-profile", "00-platform/08-notifications-sse", "00-platform/10-notification-consumer"]
 estimate: 3
-start: 2027-09-06
-due: 2027-09-08
+start: 2027-09-20
+due: 2027-09-22
 ---
 ## Context
 

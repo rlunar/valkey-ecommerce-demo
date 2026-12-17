@@ -4,7 +4,7 @@
 
 ## 1. Goal and scope
 
-The storefront (`frontend/`, Vite 8 + React 18, Vitest) currently simulates the backend in the browser so the demo works without servers:
+The storefront (`frontend/`; React 19.3, React Router 8 framework mode with prerendering, TypeScript 7, Vitest: ADRs [0018](../adr/0018-storefront-rendering-and-routing.md) to [0020](../adr/0020-frontend-language-data-and-tooling.md), migrated by [feature 30](30-frontend-platform.md) before this feature starts) currently simulates the backend in the browser so the demo works without servers:
 
 | Mock (file) | What it simulates | Replaced by |
 |-------------|-------------------|-------------|
@@ -24,7 +24,7 @@ Out of scope: vendor and admin UIs, the agentic search UI (feature 14), payment 
 
 | Requirement | Where | Test |
 |-------------|-------|------|
-| One HTTP client with credentials, CSRF and error mapping | `src/api/client.js` | `client.test.js` |
+| One HTTP client with credentials, CSRF and error mapping | `app/api/client.ts` on `openapi-fetch` with types generated from the backend's `openapi.json` (ADR 0020); route `loader`/`clientLoader`/`clientAction`s call the adapters | `client.test.ts` |
 | No secrets or tokens in `localStorage` in API mode | Session is the `__Host-session` cookie; CSRF token in memory | `test_api_mode_stores_no_session_in_storage` |
 | Mock and API modes behave the same for components | Adapter interface per domain (`auth`, `cart`, `orders`, `delivery`, `trending`, `catalog`) | `*.contract.test.js` run against both adapters |
 | Prices come from the API with currency | `formatMoney({amount, currency})` (17/09) | `CartSection.test.jsx` |
@@ -44,7 +44,7 @@ Uses the endpoints of features 01, 02, 03, 04, 06, 10 and 11 unchanged. Developm
 ```mermaid
 sequenceDiagram
   participant P as React page
-  participant C as api/client.js
+  participant C as api/client.ts
   participant A as Flask api
   P->>C: cart.addItem(productId, 1)
   C->>A: POST /api/cart/items with X-CSRF-Token and cookie

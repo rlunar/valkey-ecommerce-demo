@@ -4,8 +4,8 @@ labels: [backend, feature:flash-sales, tdd, valkey, database]
 milestone: "M6 Complete shop"
 depends_on: ["00-platform/02-postgres-migrations", "00-platform/06-projector", "02-catalog/01-product-read-model"]
 estimate: 4
-start: 2027-07-06
-due: 2027-07-09
+start: 2027-07-20
+due: 2027-07-23
 ---
 ## Context
 

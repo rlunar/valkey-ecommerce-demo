@@ -4,8 +4,8 @@ labels: [backend, feature:wishlist-alerts, tdd, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["23-wishlist-alerts/04-price-drop-evaluation", "25-email/01-email-delivery", "17-global-commerce/08-export-and-delete"]
 estimate: 3
-start: 2027-09-23
-due: 2027-09-27
+start: 2027-10-07
+due: 2027-10-11
 ---
 ## Context
 

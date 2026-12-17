@@ -4,8 +4,8 @@ labels: [backend, feature:flash-sales, tdd, valkey, database]
 milestone: "M6 Complete shop"
 depends_on: ["24-flash-sales/03-cart-deal-pricing", "10-checkout/02-checkout-start", "10-checkout/04-cancel-and-expiry-sweep"]
 estimate: 5
-start: 2027-08-19
-due: 2027-08-25
+start: 2027-09-02
+due: 2027-09-08
 ---
 ## Context
 

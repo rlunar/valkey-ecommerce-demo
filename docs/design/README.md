@@ -69,6 +69,9 @@ flowchart LR
 | [0015](adr/0015-session-tokens.md) | Opaque session tokens hashed in Valkey |
 | [0016](adr/0016-global-commerce.md) | Global commerce: currencies, tax, languages, addresses, privacy |
 | [0017](adr/0017-transactional-email.md) | Transactional email: SES in AWS, Mailpit locally, jobs queue, hashed tokens, suppression |
+| [0018](adr/0018-storefront-rendering-and-routing.md) | Storefront: React 19 + React Router 8 framework mode, prerendered catalog, SPA fallback, static hosting |
+| [0019](adr/0019-lean-ui-and-assets.md) | Lean UI: platform widgets instead of jQuery plugins, Bootstrap Sass modules, SVG icons, responsive images, budgets |
+| [0020](adr/0020-frontend-language-data-and-tooling.md) | Frontend tooling: TypeScript 7, generated API types, router-native data, React Compiler, Biome, Vitest, Playwright |
 
 ## Features
 
@@ -102,16 +105,17 @@ flowchart LR
 | 27 | [Invoices and credit notes](features/27-invoices.md) | | [27-invoices](../issues/27-invoices/) |
 | 28 | [Sellers](features/28-sellers.md) | | [28-sellers](../issues/28-sellers/) |
 | 29 | [Newsletter and contact](features/29-newsletter-contact.md) | | [29-newsletter-contact](../issues/29-newsletter-contact/) |
+| 30 | [Frontend platform](features/30-frontend-platform.md) | | [30-frontend-platform](../issues/30-frontend-platform/) |
 | 15 | [CI/CD](ci-cd.md) | | [15-ci-cd](../issues/15-ci-cd/) |
 | 16 | Backlog (deferred HACKATHON items) | 6, 5, 7, 14 | [16-backlog](../issues/16-backlog/) |
 
 ## Milestones
 
-Generated from the `milestone` field of the 181 issue drafts; dates are in [critical-path.md](critical-path.md) (no issue depends on one in a later milestone, and there are no dependency cycles):
+Generated from the `milestone` field of the 191 issue drafts; dates are in [critical-path.md](critical-path.md) (no issue depends on one in a later milestone, and there are no dependency cycles):
 
 | Milestone | Issues |
 |-----------|--------|
-| M1 Platform and auth | 00-platform (9), 01-auth (6), 09-observability (1), 12-rate-limiting (4), 15-ci-cd (1), 17-global-commerce (5), 18-ldap (3) |
+| M1 Platform and auth | 00-platform (9), 01-auth (6), 09-observability (1), 12-rate-limiting (4), 15-ci-cd (1), 17-global-commerce (5), 18-ldap (3), 30-frontend-platform (10) |
 | M2 Catalog and cart | 00-platform (1), 02-catalog (5), 03-cart-coupons (6), 04-trending (1), 06-full-text-search (3), 17-global-commerce (2), 19-storefront-api (1) |
 | M3 Search and discovery | 05-ads (4), 06-full-text-search (4), 07-vector-search (4), 13-recommendations (1), 17-global-commerce (3), 19-storefront-api (2) |
 | M4 Checkout and delivery | 00-platform (1), 04-trending (2), 10-checkout (5), 11-delivery (6), 17-global-commerce (1), 19-storefront-api (3) |

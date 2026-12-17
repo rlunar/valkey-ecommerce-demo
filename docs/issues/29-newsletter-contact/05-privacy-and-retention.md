@@ -4,8 +4,8 @@ labels: [backend, feature:newsletter-contact, tdd, database, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["29-newsletter-contact/01-subscribers-and-double-opt-in", "29-newsletter-contact/03-contact-form", "17-global-commerce/08-export-and-delete", "00-platform/07-job-queue"]
 estimate: 2
-start: 2027-10-12
-due: 2027-10-13
+start: 2027-10-26
+due: 2027-10-27
 ---
 ## Context
 

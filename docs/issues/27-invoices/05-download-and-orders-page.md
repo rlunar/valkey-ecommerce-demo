@@ -4,8 +4,8 @@ labels: [backend, frontend, feature:invoices, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["27-invoices/04-pdf-render-job", "10-checkout/05-order-history-and-read-model", "12-rate-limiting/02-fixed-window-middleware", "19-storefront-api/04-checkout-orders-profile"]
 estimate: 3
-start: 2027-09-09
-due: 2027-09-13
+start: 2027-09-23
+due: 2027-09-27
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [backend, frontend, feature:sellers, tdd, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["28-sellers/02-approval-and-vendor-creation", "02-catalog/02-catalog-read-api", "19-storefront-api/02-catalog-and-search"]
 estimate: 3
-start: 2027-10-01
-due: 2027-10-05
+start: 2027-10-15
+due: 2027-10-19
 ---
 ## Context
 

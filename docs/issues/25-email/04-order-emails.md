@@ -4,8 +4,8 @@ labels: [backend, feature:email, tdd, valkey, database]
 milestone: "M6 Complete shop"
 depends_on: ["25-email/01-email-delivery", "10-checkout/03-payment-and-confirm", "10-checkout/04-cancel-and-expiry-sweep", "11-delivery/04-status-changes-and-read-model"]
 estimate: 3
-start: 2027-09-06
-due: 2027-09-08
+start: 2027-09-20
+due: 2027-09-22
 ---
 ## Context
 

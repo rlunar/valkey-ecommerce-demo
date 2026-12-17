@@ -4,8 +4,8 @@ labels: [frontend, feature:sellers, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["28-sellers/01-seller-applications", "28-sellers/02-approval-and-vendor-creation", "28-sellers/03-vendor-scoped-api", "28-sellers/04-low-stock-alerts", "19-storefront-api/01-api-client-and-auth", "21-staff-console/01-staff-shell"]
 estimate: 5
-start: 2027-09-09
-due: 2027-09-15
+start: 2027-09-23
+due: 2027-09-29
 ---
 ## Context
 

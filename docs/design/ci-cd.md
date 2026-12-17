@@ -10,7 +10,7 @@ flowchart LR
   subgraph CI[ci.yml]
     L[lint + types] --> UT[unit]
     UT --> IT[integration: testcontainers]
-    FE[frontend jest + build]
+    FE[frontend: tsc, biome, knip, vitest, build, size-limit, playwright + axe]
     DOC[docs: mermaid, schema.sql]
     CDK[cdk synth + cdk-nag]
     IMG[image build + Trivy]
@@ -34,7 +34,7 @@ All jobs run with `permissions: contents: read` unless they need more. Runners: 
 
 | Workflow | Trigger | Jobs |
 |----------|---------|------|
-| `ci.yml` | `pull_request`, `push` to `main` | `backend-lint` (ruff, mypy, import-linter), `backend-unit`, `backend-integration` (testcontainers; Docker is on the runner), `migrations` (`alembic upgrade head` vs `schema.sql`), `frontend` (`CI=true npx react-scripts test --watchAll=false`, `npm run build`), `docs` (render every mermaid block with Mermaid CLI 12.2.0, apply `schema.sql` to `postgres:18`, check `diagrams.json` against the ADR list), `cdk` (`npx cdk synth` with cdk-nag, no deploy), `image` (build arm64 image, Trivy scan, fail on fixable HIGH/CRITICAL) |
+| `ci.yml` | `pull_request`, `push` to `main` | `backend-lint` (ruff, mypy, import-linter), `backend-unit`, `backend-integration` (testcontainers; Docker is on the runner), `migrations` (`alembic upgrade head` vs `schema.sql`), `frontend` (`npm ci`, `typecheck`, `biome ci`, `knip`, `vitest run`, `npm run build` in mock mode with prerendering, `size-limit`, Playwright with axe on three engines, `npm audit --omit=dev --audit-level=high`; issue 30/09), `docs` (render every mermaid block with Mermaid CLI 12.2.0, apply `schema.sql` to `postgres:18`, check `diagrams.json` against the ADR list), `cdk` (`npx cdk synth` with cdk-nag, no deploy), `image` (build arm64 image, Trivy scan, fail on fixable HIGH/CRITICAL) |
 | `images.yml` | `push` to `main` | Build `linux/arm64` on `ubuntu-24.04-arm` and `linux/amd64` on `ubuntu-24.04`, push by digest, merge into one manifest tagged `sha-<commit>`; SBOM and provenance attestations; cosign keyless signature. `permissions: packages: write, id-token: write, attestations: write` |
 | `deploy.yml` | `workflow_run` of `images.yml` on `main`, or manual | Environment `production` (required reviewer). OIDC role, `cdk deploy`, manifests to S3, SSM Run Command, smoke tests. `permissions: id-token: write, contents: read` |
 | `nightly.yml` | `schedule` daily | Log-forwarder test against `opensearchproject/opensearch:3.10.1`, `uv pip audit`/`npm audit` report, rebuild image to pick up base-image fixes |
