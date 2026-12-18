@@ -99,6 +99,8 @@ Both scripts need `gum` and Node.js. The import also uses `ffmpeg` for the banne
 
 To discover every active product URL, start with `GET /api/products/slugs?limit=100`. Each item contains the product's typed `id` and exact stored `slug`. Pass each `nextCursor` back as the `cursor` query parameter until it is `null`. The default page size is 20 and the maximum is 100. Each page reads the live index. If a newly published slug sorts behind the current cursor, the next full traversal can pick it up.
 
+The production frontend build follows these cursors and requests `include=updatedAt` for the sitemap's modification dates. [Build the product sitemap](frontend/README.md#build-the-product-sitemap)
+
 ## Running Tests
 
 From `backend/`, run `uv run pytest`. The catalog tests start a disposable Valkey bundle in Docker and populate it with the same seed command as the demo. They need Docker, Node.js and `gum`.

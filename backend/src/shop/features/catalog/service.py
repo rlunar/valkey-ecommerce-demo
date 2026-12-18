@@ -73,7 +73,7 @@ def slug_page_start(cursor):
     raise ValueError("Invalid slug cursor")
 
 
-def slug_page(state, start, limit):
+def slug_page(state, start, limit, *, include_updated_at=False):
     members = state.custom_command(
         ["ZRANGEBYLEX", "product_slugs", start, "+", "LIMIT", "0", str(limit + 1)]
     )
@@ -81,6 +81,13 @@ def slug_page(state, start, limit):
     for member in members[:limit]:
         slug, key = member.decode("ascii").split("|")
         items.append({"id": key, "slug": slug})
+    if include_updated_at and items:
+        dates = state.custom_command(
+            ["JSON.MGET", *[row["id"] for row in items], "$.updatedAt"]
+        )
+        for item, raw in zip(items, dates, strict=True):
+            if raw and (matches := json.loads(raw)):
+                item["updatedAt"] = matches[0]
     cursor = None
     if len(members) > limit:
         last = items[-1]

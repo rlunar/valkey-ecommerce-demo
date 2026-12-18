@@ -86,7 +86,13 @@ def slugs():
     except (ValueError, RecursionError):
         return error("invalid_cursor", "Invalid product slug cursor.", 400)
     state = current_app.extensions["catalog_state"]()
-    return slug_page(state, start, int(raw_limit)), 200, {"Cache-Control": "no-store"}
+    page = slug_page(
+        state,
+        start,
+        int(raw_limit),
+        include_updated_at=request.args.get("include") == "updatedAt",
+    )
+    return page, 200, {"Cache-Control": "no-store"}
 
 
 @bp.get("/<product_id>")

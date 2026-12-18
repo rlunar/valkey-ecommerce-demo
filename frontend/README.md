@@ -15,3 +15,9 @@ Mock features that need no backend (state lives in the browser's localStorage): 
 Product links use `/p/<stored-slug>`. Spanish product links use `/es/p/<stored-slug>`. Bookmarks with `/product-details?id=<productId>` redirect to the matching product. The default build reads the bundled catalog and supports the demo cart and wishlist.
 
 For live product details, start the catalog API, set `VITE_API_MODE=api` in `frontend/.env` and restart Vite or rebuild. The dev server forwards `/api` to `127.0.0.1:8000`. Production needs the catalog API on the storefront origin. Live detail pages display the price and available stock returned by the API. Purchasing from those pages requires the planned cart integration. [Run the live product API](../README.md#run-the-live-product-api)
+
+### Build the product sitemap
+
+1. Set `PUBLIC_BASE_URL` in `frontend/.env` to the public storefront origin. Local preview defaults to `http://localhost:4173`. The CDK upload replaces that preview origin with the assigned CloudFront origin.
+2. Run `npm run build`. Mock mode reads active products from the bundled catalog. API mode reads every page of `/api/products/slugs` from the storefront origin, or from `http://127.0.0.1:8000` when using local defaults. A failed catalog page fails the build.
+3. Open `build/sitemap.xml`. It lists each stored slug at the default locale's `/p/<slug>` and under each other enabled locale. The router and sitemap use the same `DEFAULT_LOCALE` and `ENABLED_LOCALES` settings. Entries use the catalog's `updatedAt` for `lastmod` when available. Large catalogs produce a sitemap index and numbered files. `build/robots.txt` points crawlers to the sitemap.

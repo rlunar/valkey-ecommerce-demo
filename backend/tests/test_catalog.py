@@ -241,6 +241,10 @@ def test_slug_pages_cover_a_catalog_larger_than_the_search_window(empty_catalog)
     project_product(state, {**archived, "version": 2, "status": "archived"})
 
     assert http.get(path).json["items"] == expected[:20]
+    dated = http.get(path, query_string={"limit": 2, "include": "updatedAt"}).json
+    assert dated["items"] == [
+        {**row, "updatedAt": SEED[0]["updatedAt"]} for row in expected[:2]
+    ]
     query = {"limit": 100}
     for offset in range(0, len(expected), 100):
         response = http.get(path, query_string=query)

@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatMoney } from './currency';
+import { productUrl } from './productUrl.mjs';
+
+export { productUrl };
 
 // Demo catalog built by scripts/import-catalog.sh from the Amazon Berkeley Objects
 // dataset (Amazon.com, CC BY 4.0). Served as static files from public/data/catalog.
@@ -41,10 +44,6 @@ export function useCatalog() {
 }
 
 export const formatPrice = (amount) => formatMoney(amount);
-
-export const productUrl = ({ slug, id }, localePrefix = '') => slug
-  ? `${localePrefix}/p/${encodeURIComponent(slug)}`
-  : `/product-details?id=${encodeURIComponent(id)}`;
 
 export const formatCount = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
 

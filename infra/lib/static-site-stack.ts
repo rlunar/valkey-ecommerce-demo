@@ -42,7 +42,7 @@ export class StaticSiteStack extends Stack {
     super(scope, id, props);
 
     const buildDir = path.resolve(props.siteBuildDir);
-    for (const required of ['index.html', 'static']) {
+    for (const required of ['index.html', 'static', 'sitemap.xml', 'robots.txt']) {
       if (!fs.existsSync(path.join(buildDir, required))) {
         throw new Error(
           `Missing ${required} in ${buildDir}. Run "npm ci && npm run build" in frontend/ first.`,
@@ -269,8 +269,24 @@ function handler(event) {
 
     // Everything else (index.html, images, fonts, CSS under assets/) keeps its
     // name across releases, so browsers revalidate it on every load.
+    const buildEntries = fs.readdirSync(buildDir);
+    const sitemapFiles = buildEntries.filter(name => name === 'robots.txt' || /^sitemap(?:-\d+)?\.xml$/.test(name));
+    const sitemapAsset = s3deploy.Source.asset(buildDir, {
+      exclude: buildEntries.filter(name => !sitemapFiles.includes(name)),
+    });
+    // A first deploy learns its CloudFront origin only after the build. One marker
+    // per archive covers all URLs and leaves an explicitly configured public origin intact.
+    const sitemapSource: s3deploy.ISource = {
+      bind: (scope, context) => ({
+        ...sitemapAsset.bind(scope, context),
+        markers: { 'http://localhost:4173/': `https://${this.distribution.distributionDomainName}/` },
+      }),
+    };
     const shellDeployment = new s3deploy.BucketDeployment(this, 'DeploySiteShell', {
-      sources: [s3deploy.Source.asset(buildDir, { exclude: ['static/**', '**/*.map', '.htaccess', '_redirects'] })],
+      sources: [
+        s3deploy.Source.asset(buildDir, { exclude: ['static/**', '**/*.map', '.htaccess', '_redirects', ...sitemapFiles] }),
+        sitemapSource,
+      ],
       destinationBucket: siteBucket,
       // Keep prune from deleting the bundles uploaded by DeployStaticAssets.
       exclude: ['static/*'],
