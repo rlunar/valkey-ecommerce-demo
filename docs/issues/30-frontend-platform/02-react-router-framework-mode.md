@@ -15,6 +15,8 @@ due: 2027-02-05
 
 - [ ] `routes.test.ts`: `app/routes.ts` declares every page of today's `App.jsx`; each route module exports a default component and an `ErrorBoundary`.
 - [ ] `CurrencySwitch.test.tsx`: switching currency revalidates loaders and keeps component state (a focused quantity input keeps its value and focus).
+- [ ] In Vitest's Node environment, import the shared header and render it with its router and shop providers using `renderToString`. Check that the account link reads “My Account”, the currency selector shows `DEFAULT_CURRENCY`, and the cart and wishlist counts are zero.
+- [ ] Hydrate that HTML in a browser with a saved mock session, EUR selected, one cart item and one wishlist item. Assert that the account link shows the shopper's first name, the selector shows EUR, both badges show 1, and `hydrateRoot` reports no recoverable error. Reload and verify those values persist.
 - [ ] Build test: `build/client` has one JS chunk per route module and a shell chunk; the home page's module graph contains no checkout, account or blog module.
 - [ ] `RequireAuth` becomes a `clientLoader` redirect: `test_protected_route_redirects_to_account_with_next` (same `safeNext` rule as feature 19).
 - [ ] `build/client/__spa-fallback.html` exists and contains the root `HydrateFallback`.
@@ -24,6 +26,7 @@ due: 2027-02-05
 
 - [ ] `@react-router/dev` 8.5.5 Vite plugin replacing `@vitejs/plugin-react` as the app entry (keep the React Compiler preset); `react-router.config.ts` with `ssr: false`, `splitRouteModules: true`, `appDirectory: "app"`.
 - [ ] Move `src/` to `app/`: `root.tsx` (document, `<Meta>`, `<Links>`, `<Scripts>`, viewer context provider, `HydrateFallback`), `routes.ts`, one module per page under `app/routes/` wrapping the existing page components.
+- [ ] Keep browser storage access out of Node imports and renders. Give the session and currency hooks stable `getServerSnapshot` values for a guest and `DEFAULT_CURRENCY`. Use those snapshots and an empty cart and wishlist for the first hydration render. Restore saved cart and wishlist contents before writing to storage.
 - [ ] During the static build, write React Router's executable inline scripts to content-hashed files under `/static/`. Reference them from the generated HTML, preserving script types and execution order so hydration works with `script-src 'self'`.
 - [ ] Replace `react-router-dom` imports with `react-router` / `react-router/dom`; remove `BrowserRouter`, `RouteScrollToTop` (use `<ScrollRestoration>`) and the `key={currency}` remount; currency and locale changes call `revalidate()`.
 - [ ] Remove `index.html` (the root route renders the document); move its meta tags into `root.tsx` `meta`/`links`.
