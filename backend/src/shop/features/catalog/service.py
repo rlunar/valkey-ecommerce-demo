@@ -1,3 +1,4 @@
+import base64
 import json
 import re
 
@@ -57,6 +58,39 @@ def id_for_slug(state, slug):
         if stored == slug and is_product_id(key):
             return key
     return None
+
+
+def slug_page_start(cursor):
+    if cursor is None:
+        return "-"
+    padded = cursor + "=" * (-len(cursor) % 4)
+    payload = base64.b64decode(padded, altchars=b"-_", validate=True)
+    encoded = base64.urlsafe_b64encode(payload).decode("ascii")
+    if cursor in (encoded, encoded.rstrip("=")):
+        match json.loads(payload.decode("utf-8")):
+            case [str(slug), str(key)] if SLUG.fullmatch(slug) and is_product_id(key):
+                return f"({slug}|{key}"
+    raise ValueError("Invalid slug cursor")
+
+
+def slug_page(state, start, limit):
+    members = state.custom_command(
+        ["ZRANGEBYLEX", "product_slugs", start, "+", "LIMIT", "0", str(limit + 1)]
+    )
+    items = []
+    for member in members[:limit]:
+        slug, key = member.decode("ascii").split("|")
+        items.append({"id": key, "slug": slug})
+    cursor = None
+    if len(members) > limit:
+        last = items[-1]
+        payload = json.dumps([last["slug"], last["id"]], separators=(",", ":"))
+        cursor = (
+            base64.urlsafe_b64encode(payload.encode("ascii"))
+            .decode("ascii")
+            .rstrip("=")
+        )
+    return {"items": items, "nextCursor": cursor}
 
 
 def breadcrumbs(state, path, locales):

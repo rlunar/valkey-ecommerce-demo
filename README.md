@@ -97,6 +97,8 @@ Both scripts need `gum` and Node.js. The import also uses `ffmpeg` for the banne
 
 `GET /api/products/by-slug/<slug>` returns active product details, root-first breadcrumbs, and the current quantity from `stock:<productId>`. Prices use integer minor units. A stored override or fresh FX rates can supply the requested currency. Without either, the API returns the base currency. A publisher can call `shop.features.catalog.projection.project_product(state, document)` with a versioned read model to add or retire a route immediately. The demo seed and publisher share the atomic Valkey operation.
 
+To discover every active product URL, start with `GET /api/products/slugs?limit=100`. Each item contains the product's typed `id` and exact stored `slug`. Pass each `nextCursor` back as the `cursor` query parameter until it is `null`. The default page size is 20 and the maximum is 100. Each page reads the live index. If a newly published slug sorts behind the current cursor, the next full traversal can pick it up.
+
 ## Running Tests
 
 From `backend/`, run `uv run pytest`. The catalog tests start a disposable Valkey bundle in Docker and populate it with the same seed command as the demo. They need Docker, Node.js and `gum`.

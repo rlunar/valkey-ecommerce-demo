@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import subprocess
@@ -16,7 +17,7 @@ SEED = json.loads((ROOT / "frontend/public/data/catalog/products.json").read_tex
 
 
 @pytest.fixture(scope="session")
-def state():
+def valkey_url():
     container = subprocess.check_output(
         [
             "docker",
@@ -51,18 +52,37 @@ def state():
         address = subprocess.check_output(
             ["docker", "port", container, "6379/tcp"], text=True
         ).strip()
-        client = connect("valkey://" + address)
-        try:
-            yield client
-        finally:
-            client.close()
+        yield "valkey://" + address
     finally:
         subprocess.run(["docker", "stop", container], check=True)
+
+
+@pytest.fixture(scope="session")
+def state(valkey_url):
+    client = connect(valkey_url)
+    try:
+        yield client
+    finally:
+        client.close()
 
 
 @pytest.fixture
 def http(state):
     return create_app({"TESTING": True, "CATALOG_STATE": state}).test_client()
+
+
+@pytest.fixture
+def empty_catalog(valkey_url):
+    # Database zero in the disposable container holds the demo seed.
+    client = connect(valkey_url + "/1")
+    try:
+        yield (
+            client,
+            create_app({"TESTING": True, "CATALOG_STATE": client}).test_client(),
+        )
+    finally:
+        client.flushdb()
+        client.close()
 
 
 def new_product():
@@ -203,6 +223,88 @@ def test_draft_and_archived_products_are_private_even_with_a_cookie(http, state)
         assert http.get(route).status_code == 404
 
 
+def test_slug_pages_cover_a_catalog_larger_than_the_search_window(empty_catalog):
+    state, http = empty_catalog
+    path = "/api/products/slugs"
+    assert http.get(path).json == {"items": [], "nextCursor": None}
+
+    expected = []
+    for i in range(1001):
+        product = {**new_product(), "slug": f"product-{i:04d}"}
+        project_product(state, product)
+        expected.append({"slug": product["slug"], "id": product["id"]})
+    project_product(
+        state, {**new_product(), "slug": "product-0000-draft", "status": "draft"}
+    )
+    archived = {**new_product(), "slug": "product-0000-archived"}
+    project_product(state, archived)
+    project_product(state, {**archived, "version": 2, "status": "archived"})
+
+    assert http.get(path).json["items"] == expected[:20]
+    query = {"limit": 100}
+    for offset in range(0, len(expected), 100):
+        response = http.get(path, query_string=query)
+        assert response.status_code == 200
+        assert response.headers["Cache-Control"] == "no-store"
+        page = response.json
+        assert page["items"] == expected[offset : offset + 100]
+        cursor = page["nextCursor"]
+        if offset + 100 < len(expected):
+            last = page["items"][-1]
+            decoded = base64.urlsafe_b64decode(cursor + "=" * (-len(cursor) % 4))
+            assert json.loads(decoded) == [last["slug"], last["id"]]
+            query["cursor"] = cursor
+        else:
+            assert cursor is None
+
+
+def test_slug_page_resumes_after_archived_cursor_member(empty_catalog):
+    state, http = empty_catalog
+    products = [{**new_product(), "slug": slug} for slug in ("lamp", "lamp-", "rug")]
+    for product in products:
+        project_product(state, product)
+    path = "/api/products/slugs"
+    first = http.get(path, query_string={"limit": 1}).json
+    lamp, trailing, rug = products
+    assert first["items"] == [{"slug": "lamp-", "id": trailing["id"]}]
+    project_product(state, {**trailing, "version": 2, "status": "archived"})
+    response = http.get(path, query_string={"limit": 2, "cursor": first["nextCursor"]})
+    assert response.json == {
+        "items": [{"slug": p["slug"], "id": p["id"]} for p in (lamp, rug)],
+        "nextCursor": None,
+    }
+
+
+@pytest.mark.parametrize("limit", ["", "-1", "0", "101", "1.5", "1_0", "all"])
+def test_slug_page_rejects_invalid_limits(http, limit):
+    response = http.get("/api/products/slugs", query_string={"limit": limit})
+    assert response.status_code == 400
+    assert response.json["error"] == "invalid_filter"
+
+
+def test_slug_page_rejects_malformed_cursors(http):
+    key = SEED[0]["id"]
+    invalid_rows = [
+        {},
+        [key],
+        [None, key],
+        ["lamp", key, 1],
+        ["lamp|other", key],
+        ["lamp", 0],
+        ["lamp", key.replace("product:", "category:")],
+        ["lamp", "product:00000000-0000-4000-8000-000000000000"],
+    ]
+    cursors = ["", "%", base64.urlsafe_b64encode(b"not JSON").decode()]
+    cursors.extend(
+        base64.urlsafe_b64encode(json.dumps(row).encode()).decode()
+        for row in invalid_rows
+    )
+    for cursor in cursors:
+        response = http.get("/api/products/slugs", query_string={"cursor": cursor})
+        assert response.status_code == 400
+        assert response.json["error"] == "invalid_cursor"
+
+
 def test_invalid_product_id_and_explicit_currency(http):
     assert http.get("/api/products/category:wrong").json["error"] == "invalid_id"
     response = http.get(
@@ -212,7 +314,10 @@ def test_invalid_product_id_and_explicit_currency(http):
     assert response.json["error"] == "unsupported_currency"
 
 
-def test_valkey_outage_returns_a_retryable_http_error():
+@pytest.mark.parametrize(
+    "path", ["/api/products/by-slug/reading-lamp", "/api/products/slugs"]
+)
+def test_valkey_outage_returns_a_retryable_http_error(path):
     from unittest.mock import Mock
 
     from glide_sync import ConnectionError
@@ -220,7 +325,7 @@ def test_valkey_outage_returns_a_retryable_http_error():
     state = Mock()
     state.custom_command.side_effect = ConnectionError("fixture")
     app = create_app({"TESTING": True, "CATALOG_STATE": state})
-    response = app.test_client().get("/api/products/by-slug/reading-lamp")
+    response = app.test_client().get(path)
     assert response.status_code == 503
     assert response.json["error"] == "dependency_unavailable"
 

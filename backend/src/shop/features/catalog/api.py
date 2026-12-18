@@ -1,9 +1,17 @@
+import re
+
 from flask import Blueprint, current_app, request
 
 from shop.ids import is_product_id
 
 from .present import match_locale
-from .service import UnsupportedCurrency, id_for_slug, public_product
+from .service import (
+    UnsupportedCurrency,
+    id_for_slug,
+    public_product,
+    slug_page,
+    slug_page_start,
+)
 
 bp = Blueprint("catalog", __name__, url_prefix="/api/products")
 
@@ -66,6 +74,19 @@ def detail(state, key, slug=None):
 def by_slug(slug):
     state = current_app.extensions["catalog_state"]()
     return detail(state, id_for_slug(state, slug), slug)
+
+
+@bp.get("/slugs")
+def slugs():
+    raw_limit = request.args.get("limit", "20").lstrip("0")
+    if not re.fullmatch(r"[1-9][0-9]?|100", raw_limit):
+        return error("invalid_filter", "Limit must be an integer from 1 to 100.", 400)
+    try:
+        start = slug_page_start(request.args.get("cursor"))
+    except (ValueError, RecursionError):
+        return error("invalid_cursor", "Invalid product slug cursor.", 400)
+    state = current_app.extensions["catalog_state"]()
+    return slug_page(state, start, int(raw_limit)), 200, {"Cache-Control": "no-store"}
 
 
 @bp.get("/<product_id>")

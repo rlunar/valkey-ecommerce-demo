@@ -19,7 +19,7 @@ Global model: `features/catalog/present.py` (`viewer_price`, `resolve_locale`) a
 - [ ] Contract `test_get_product_404_for_archived_and_unknown`; `test_get_product_draft_visible_to_owner_only`.
 - [ ] Contract `test_get_product_400_for_wrong_domain_id` (`category:<uuid>` as a product ID).
 - [ ] Fetch a published product by its exact slug with PostgreSQL stopped. Compare body, stock, locale, currency and cache headers with its ID response. Cover a prefix miss, a trailing-hyphen seed slug, and anonymous reads of draft and archived products. Staff draft previews still use the ID route.
-- [ ] Page through `GET /api/products/slugs` with 1,001 active products and additional drafts. Each active ID and its stored slug appears once, and the final cursor is `null`. Reject malformed cursors and out-of-range limits.
+- [x] Page through `GET /api/products/slugs` with 1,001 active products, a draft and an archived product. Each active ID and its stored slug appears once, and the final cursor is `null`. Cover invalid cursors and limits, an empty catalog, and archiving the last returned product between requests. [Catalog tests](../../../backend/tests/test_catalog.py)
 - [ ] Integration `test_three_level_tree_round_trip`: a seeded `/a/b/c` comes back nested.
 - [ ] Integration `test_category_tree_scan_follows_string_cursor` with `COUNT 3`.
 - [ ] Integration `test_category_tree_served_when_cache_down` (valkey-cache stopped).
@@ -36,7 +36,8 @@ Global model: `features/catalog/present.py` (`viewer_price`, `resolve_locale`) a
 - [ ] `features/catalog/api.py`: blueprint routes; `service.py`: `get_product`, `category_tree`.
 - [ ] `DETAIL_PATHS` constant listing every contract path except `$.embedding` and `$.priceOverrides`.
 - [x] Implement public detail by slug and reuse the active-product reader for ID bookmarks. The catalog tests exercise both routes against the seeded Valkey bundle. [Contract tests](../../../backend/tests/test_catalog.py)
-- [ ] Implement paginated active slug enumeration from feature 02 section 4 and expose the slug detail and enumeration operations in OpenAPI.
+- [x] Implement paginated active slug enumeration from feature 02 section 4.
+- [ ] Expose slug detail and enumeration in the generated OpenAPI document. [OpenAPI export](../../design/adr/0020-frontend-language-data-and-tooling.md)
 - [ ] `features/catalog/present.py`, `features/catalog/cards.py` (code in 02-catalog section 3.2); metrics `catalog_price_source_total{source}` and `catalog_locale_fallback_total{wanted_language}`.
 
 ## Acceptance criteria
