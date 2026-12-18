@@ -35,7 +35,8 @@ Global model: `features/catalog/present.py` (`viewer_price`, `resolve_locale`) a
 
 - [ ] `features/catalog/api.py`: blueprint routes; `service.py`: `get_product`, `category_tree`.
 - [ ] `DETAIL_PATHS` constant listing every contract path except `$.embedding` and `$.priceOverrides`.
-- [ ] Implement the public slug detail and slug enumeration routes from feature 02 section 4. Reuse the ID detail reader after resolving the exact slug. Expose both operations in OpenAPI.
+- [x] Implement public detail by slug and reuse the active-product reader for ID bookmarks. The catalog tests exercise both routes against the seeded Valkey bundle. [Contract tests](../../../backend/tests/test_catalog.py)
+- [ ] Implement paginated active slug enumeration from feature 02 section 4 and expose the slug detail and enumeration operations in OpenAPI.
 - [ ] `features/catalog/present.py`, `features/catalog/cards.py` (code in 02-catalog section 3.2); metrics `catalog_price_source_total{source}` and `catalog_locale_fallback_total{wanted_language}`.
 
 ## Acceptance criteria

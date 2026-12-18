@@ -89,7 +89,17 @@ scripts/import-catalog.sh -n 24
 
 Both scripts need `gum` and Node.js. The import also uses `ffmpeg` for the banner images; without it, banners fall back to the small images.
 
+### Run the live product API
+
+1. Start Valkey as above and run `scripts/seed-valkey.sh` to populate the active product slug index.
+2. From `backend/`, run `uv sync --locked` and `uv run flask --app shop.app run --port 8000`. The default connection is the local Valkey instance on port 6379. To use another instance, copy `.env.example` to `.env` and set `VALKEY_STATE_URL` there.
+3. From `frontend/`, run `VITE_API_MODE=api npm start` and open `/p/whole-foods-market-creatine-monohydrate-8-oz`. Old ID bookmarks resolve through the same public product reader.
+
+`GET /api/products/by-slug/<slug>` returns active product details, root-first breadcrumbs, and the current quantity from `stock:<productId>`. Prices use integer minor units. A stored override or fresh FX rates can supply the requested currency. Without either, the API returns the base currency. A publisher can call `shop.features.catalog.projection.project_product(state, document)` with a versioned read model to add or retire a route immediately. The demo seed and publisher share the atomic Valkey operation.
+
 ## Running Tests
+
+From `backend/`, run `uv run pytest`. The catalog tests start a disposable Valkey bundle in Docker and populate it with the same seed command as the demo. They need Docker, Node.js and `gum`.
 
 The frontend uses Vitest and React Testing Library.
 

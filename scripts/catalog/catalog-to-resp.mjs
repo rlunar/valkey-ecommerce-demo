@@ -2,7 +2,7 @@
 // Turn frontend/public/data/catalog/*.json into Valkey commands (RESP) on stdout,
 // for `valkey-cli --pipe`. Key layout follows HACKATHON.md (Challenges 2 and 6).
 //
-// Usage: node scripts/catalog/catalog-to-resp.mjs [--previous FILE] | valkey-cli --pipe
+// Usage: node scripts/catalog/catalog-to-resp.mjs [--previous FILE] [--skip-drop] | valkey-cli --pipe
 //   --previous FILE  Output of `SMEMBERS catalog:keys` from an earlier seed. Products and brand
 //                    sets from that seed that are no longer in the catalog are deleted.
 
@@ -17,6 +17,7 @@ const load = (name) => JSON.parse(readFileSync(path.join(DATA, name), 'utf8'));
 const categories = load('categories.json');
 const vendors = load('vendors.json');
 const products = load('products.json');
+const projectProduct = readFileSync(path.join(ROOT, 'backend/src/shop/features/catalog/project_product.lua'), 'utf8');
 
 const prevIdx = process.argv.indexOf('--previous');
 const previous = prevIdx > 0
@@ -33,13 +34,15 @@ const cmd = (...args) => {
   out.push(parts.join(''));
 };
 
-// Recreate the search index from scratch (the DROPINDEX error on a fresh server is expected).
-cmd('FT.DROPINDEX', 'idx:products');
+// The seeder skips the drop on a fresh server.
+if (!process.argv.includes('--skip-drop')) cmd('FT.DROPINDEX', 'idx:products');
 
 // Remove what an earlier seed wrote and this catalog no longer has, then rebuild the derived indexes.
 const productIds = new Set(products.map((p) => p.id));
 for (const key of previous) {
-  if (key.startsWith('product:') && !productIds.has(key)) cmd('DEL', key, `stock:${key}`);
+  if (key.startsWith('product:') && !productIds.has(key)) {
+    cmd('EVAL', projectProduct, 3, key, 'product_slugs', `stock:${key}`, '');
+  }
   if (key.startsWith('brand_products:') || key.startsWith('category_products:')) cmd('DEL', key);
 }
 cmd('DEL', 'price_index', 'catalog:keys');
@@ -54,9 +57,15 @@ for (const c of categories) {
 for (const v of vendors) cmd('JSON.SET', v.id, '$', JSON.stringify(v));
 
 const parentOf = new Map(categories.map((c) => [c.id, c.parentId]));
+const paths = new Map(categories.map((c) => [c.id, c.path]));
+// The demo catalog uses whole rupees. Versioned backend projections use minor units.
+// Leave the teaching dataset and its search/index price units intact.
+const currencies = Object.fromEntries(['INR', 'USD', 'EUR', 'JPY', 'MXN'].map((code) =>
+  [code, { enabled: true, exponent: code === 'JPY' ? 0 : 2 }]));
+cmd('SET', 'ref:currencies', JSON.stringify(currencies), 'NX');
 for (const p of products) {
-  cmd('JSON.SET', p.id, '$', JSON.stringify(p));
-  cmd('SET', `stock:${p.id}`, String(p.inventory.quantity - p.inventory.reserved));
+  cmd('EVAL', projectProduct, 3, p.id, 'product_slugs', `stock:${p.id}`,
+    JSON.stringify({ ...p, categoryPath: paths.get(p.categoryId) }), String(p.inventory.quantity - p.inventory.reserved));
   // Listing indexes: newest first per category (and its parent), by brand, by price (paise).
   cmd('ZADD', `category_products:${p.categoryId}`, String(p.createdAtTs), p.id);
   const parent = parentOf.get(p.categoryId);

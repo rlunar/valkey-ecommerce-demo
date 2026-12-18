@@ -33,8 +33,8 @@ done
 
 if [[ -n "${VALKEY_URL:-}" ]]; then
   command -v valkey-cli >/dev/null || die "VALKEY_URL is set but valkey-cli is not installed."
-  CLI=(valkey-cli -u "$VALKEY_URL")
-  TARGET=$VALKEY_URL
+  CLI=(valkey-cli --no-auth-warning -u "$VALKEY_URL")
+  TARGET="configured Valkey server"
 else
   command -v docker >/dev/null || die "Docker not found. Set VALKEY_URL to use a local valkey-cli instead."
   docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null | grep -q true \
@@ -55,14 +55,19 @@ PREVIOUS=$(mktemp)
 trap 'rm -f "$LOG" "$PREVIOUS"' EXIT
 # Keys written by an earlier seed, so products dropped from the catalog are removed.
 "${CLI[@]}" SMEMBERS catalog:keys | tr -d '\r' >"$PREVIOUS"
-node "$ROOT/scripts/catalog/catalog-to-resp.mjs" --previous "$PREVIOUS" 2>/dev/null | "${CLI[@]}" --pipe >"$LOG" 2>&1 || true
+INDEXES=$("${CLI[@]}" --raw -e FT._LIST)
+SEED_ARGS=(--previous "$PREVIOUS")
+if ! grep -Fxq 'idx:products' <<<"$INDEXES"; then SEED_ARGS+=(--skip-drop); fi
+if ! node "$ROOT/scripts/catalog/catalog-to-resp.mjs" "${SEED_ARGS[@]}" | "${CLI[@]}" --pipe >"$LOG" 2>&1; then
+  cat "$LOG" >&2
+  die "The catalog write failed."
+fi
 ERRORS=$(sed -n 's/.*errors: \([0-9]*\).*/\1/p' "$LOG")
-# One error is expected: FT.DROPINDEX on a server that has no idx:products yet.
-if [[ -z "$ERRORS" || "$ERRORS" -gt 1 ]]; then
+if [[ "$ERRORS" != 0 ]]; then
   cat "$LOG" >&2
   die "Seeding reported errors."
 fi
 sleep 1
 DOCS=$("${CLI[@]}" FT.INFO idx:products | tr -d '\r' | sed -n '/^num_docs$/{n;p;}')
 ok "Seeded $(sed -n 's/.*replies: \([0-9]*\).*/\1/p' "$LOG") commands; idx:products has ${DOCS:-?} documents (indexing may still be running)"
-info "Try: ${CLI[*]} FT.SEARCH idx:products 'lamp' RETURN 2 name price LIMIT 0 5"
+info "Try FT.SEARCH idx:products 'lamp' RETURN 2 name price LIMIT 0 5 in valkey-cli."
