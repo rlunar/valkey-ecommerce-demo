@@ -19,7 +19,8 @@ due: 2027-02-05
 - [ ] Hydrate that HTML in a browser with a saved mock session, EUR selected, one cart item and one wishlist item. Assert that the account link shows the shopper's first name, the selector shows EUR, both badges show 1, and `hydrateRoot` reports no recoverable error. Reload and verify those values persist.
 - [ ] Build test: `build/client` has one JS chunk per route module and a shell chunk; the home page's module graph contains no checkout, account or blog module.
 - [ ] `RequireAuth` becomes a `clientLoader` redirect: `test_protected_route_redirects_to_account_with_next` (same `safeNext` rule as feature 19).
-- [ ] `build/client/__spa-fallback.html` exists and contains the root `HydrateFallback`.
+- [ ] The SPA-only build writes the root `HydrateFallback` to `build/client/index.html`. A direct request to `/cart` uses the existing CloudFront rewrite to `/index.html`.
+- [ ] Run the frontend build from a clean checkout and synthesize `ValkeyShopStaticSite` through the CDK app. Check that the staged shell contains `index.html` at its root, hashed bundles deploy under the S3 `static/` prefix, and any sibling server output stays outside the upload. [CDK app](../../../infra/bin/app.ts) · [Site uploads](../../../infra/lib/static-site-stack.ts)
 - [ ] Serve the production build locally with the same Content-Security-Policy header that CDK configures for CloudFront. In a fresh browser session, open `/product-details?id=<id>` for an in-stock mock product, click **Add to cart** once, and check that the cart badge shows 1. Fail the test on any script CSP violation. [CloudFront policy](../../../infra/lib/static-site-stack.ts)
 
 ## Implementation (green)
@@ -30,7 +31,7 @@ due: 2027-02-05
 - [ ] During the static build, write React Router's executable inline scripts to content-hashed files under `/static/`. Reference them from the generated HTML, preserving script types and execution order so hydration works with `script-src 'self'`.
 - [ ] Replace `react-router-dom` imports with `react-router` / `react-router/dom`; remove `BrowserRouter`, `RouteScrollToTop` (use `<ScrollRestoration>`) and the `key={currency}` remount; currency and locale changes call `revalidate()`.
 - [ ] Remove `index.html` (the root route renders the document); move its meta tags into `root.tsx` `meta`/`links`.
-- [ ] Keep `npm start` on port 3000 and `build/` as the output folder that `infra/` uploads (`buildDirectory: "build"`; static files under `build/client`); update `infra/lib/static-site-stack.ts` source path in issue 08.
+- [ ] Keep `npm start` on port 3000. Set React Router's `buildDirectory` to `"build"` and Vite's `build.assetsDir` to `"static"`. In the same change, point `siteBuildDir` in `infra/bin/app.ts` at `frontend/build/client`.
 
 ## Acceptance criteria
 

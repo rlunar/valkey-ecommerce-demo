@@ -9,7 +9,7 @@ due: 2027-02-22
 ---
 ## Context
 
-[Feature 30](../../design/features/30-frontend-platform.md) sections 4 and 7, [ADR 0018](../../design/adr/0018-storefront-rendering-and-routing.md). The viewer-request function `SpaRewrite` in `infra/lib/static-site-stack.ts` sends every non-file path to `/index.html`; the CSP allows `https://unpkg.com`; `public/_redirects` is a leftover for another host.
+[Feature 30](../../design/features/30-frontend-platform.md) sections 4 and 7, [ADR 0018](../../design/adr/0018-storefront-rendering-and-routing.md). Issue 02 points CDK at `frontend/build/client`. Issue 03 routes the home page and SPA fallback to separate files. Extend `SpaRewrite` in `infra/lib/static-site-stack.ts` to serve individual prerendered pages. The CSP allows `https://unpkg.com`, and `public/_redirects` is a leftover for another host.
 
 ## Tests to write first (red)
 
@@ -19,7 +19,7 @@ due: 2027-02-22
 
 ## Implementation (green)
 
-- [ ] Update the function, the error responses, the CSP and the upload order in `static-site-stack.ts`; source folder `frontend/build/client`.
+- [ ] Update the function, error responses and CSP in `static-site-stack.ts`. Use the existing deployment order so the hashed bundles reach S3 before the HTML that references them.
 - [ ] Delete `frontend/public/_redirects` and `.htaccess`.
 - [ ] No new origins, behaviours or public endpoints beyond the mapping above; the CSP diff is reviewed in the PR.
 

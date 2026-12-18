@@ -18,12 +18,14 @@ due: 2027-02-16
 - [ ] `test_sitemap_lists_every_prerendered_url`: `sitemap.xml` has exactly the prerendered public URLs, each with `<lastmod>`; `robots.txt` disallows `/staff`, `/account`, `/checkout`, `/cart` and points to the sitemap.
 - [ ] `test_json_ld_escapes_script_close`: a product named `</script><img src=x>` produces JSON-LD that still parses and no extra element.
 - [ ] `test_personal_routes_are_noindex`: `/cart`, `/checkout`, `/account`, `/orders` render `<meta name=robots content=noindex>` and are not prerendered.
+- [ ] With `/` prerendered, verify a direct request to `/` serves the generated home page from `index.html` and reloading `/cart` serves the root `HydrateFallback` from `__spa-fallback.html`.
 - [ ] `ProductPrice.test.tsx`: the prerendered USD price is replaced by the `clientLoader` price without changing the element's box size (reserved width).
 
 ## Implementation (green)
 
 - [ ] Slugs: `slug` from `products.json` / categories / vendors; category paths from the category tree.
 - [ ] `prerender` function in `react-router.config.ts` listing the URLs from the catalog (mock mode: the JSON files; API mode: `GET /api/products`, `/api/categories`, `/api/vendors` at build time); route `loader`s read the same source.
+- [ ] When `/` first produces its own `index.html`, update `SpaRewrite` in the same release. Route `/` to `/index.html` and other extensionless storefront paths to `/__spa-fallback.html` until issue 08 adds per-page routing. Pass file requests through.
 - [ ] `meta` exports per route (title, description, canonical, `hreflang`, Open Graph image); `app/seo/jsonLd.ts` serializing with `</` escaped.
 - [ ] `app/seo/sitemap.ts` run after prerender (Vite plugin `closeBundle` hook) writing `sitemap.xml`; `public/robots.txt` updated.
 - [ ] Locale-prefixed pages for non-default locales (`/es/p/<slug>`); measure the build time and record it in the PR (open question 1).
@@ -35,4 +37,4 @@ due: 2027-02-16
 
 ## Out of scope
 
-CloudFront mapping of the prerendered paths (issue 08); live prices (feature 19/02 wires the API `clientLoader`).
+Issue 08 maps catalog paths to individual prerendered pages. Feature 19/02 wires the live price `clientLoader`.
