@@ -4,8 +4,8 @@ labels: [backend, feature:rate-limiting, tdd, valkey]
 milestone: "M1 Platform and auth"
 depends_on: ["12-rate-limiting/02-fixed-window-middleware"]
 estimate: 3
-start: 2027-02-08
-due: 2027-02-10
+start: 2027-02-11
+due: 2027-02-15
 ---
 ## Context
 

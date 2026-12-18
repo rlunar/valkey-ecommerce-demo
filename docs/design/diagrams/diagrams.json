@@ -1987,6 +1987,100 @@
      "kind": "rejected"
     }
    ]
+  },
+  {
+   "id": "adr-0021",
+   "title": "ADR 0021: Staff console on a separate origin",
+   "doc": "../adr/0021-staff-console-separate-origin.md",
+   "description": "Second CloudFront distribution for the staff console and /docs, signed cookies, staff-only origin secret.",
+   "nodes": [
+    {
+     "id": "staff",
+     "label": "Staff browser",
+     "group": "client",
+     "detail": "Console and /docs on staff.domain.example."
+    },
+    {
+     "id": "cf2",
+     "label": "CloudFront staff + WAF",
+     "group": "chosen",
+     "detail": "Signed cookies required except /login; strict CSP, no unsafe-inline."
+    },
+    {
+     "id": "s3",
+     "label": "S3 staff bucket",
+     "group": "store-other",
+     "detail": "Console build and docs rendered from git."
+    },
+    {
+     "id": "api",
+     "label": "Flask API",
+     "group": "app",
+     "detail": "Staff and admin routes accept only the staff X-Origin-Verify secret."
+    },
+    {
+     "id": "ldap",
+     "label": "Directory sign-in",
+     "group": "rule",
+     "detail": "LDAP login returns __Host-staff plus CloudFront signed cookies (8 h)."
+    },
+    {
+     "id": "same",
+     "label": "/staff/* in the storefront",
+     "group": "rejected",
+     "detail": "Shares one origin with shopper code."
+    },
+    {
+     "id": "cog",
+     "label": "Cognito / Identity Center",
+     "group": "rejected",
+     "detail": "Second identity system next to the directory."
+    }
+   ],
+   "links": [
+    {
+     "source": "staff",
+     "target": "cf2",
+     "label": "HTTPS",
+     "kind": "flow"
+    },
+    {
+     "source": "cf2",
+     "target": "s3",
+     "label": "signed cookie",
+     "kind": "chosen"
+    },
+    {
+     "source": "cf2",
+     "target": "api",
+     "label": "/api/staff/*",
+     "kind": "flow"
+    },
+    {
+     "source": "ldap",
+     "target": "staff",
+     "label": "cookies",
+     "kind": "flow"
+    },
+    {
+     "source": "api",
+     "target": "ldap",
+     "label": "bind",
+     "kind": "flow"
+    },
+    {
+     "source": "same",
+     "target": "cf2",
+     "label": "rejected",
+     "kind": "rejected"
+    },
+    {
+     "source": "cog",
+     "target": "ldap",
+     "label": "rejected",
+     "kind": "rejected"
+    }
+   ]
   }
  ]
 }

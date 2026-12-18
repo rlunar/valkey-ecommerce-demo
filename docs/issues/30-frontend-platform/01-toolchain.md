@@ -21,7 +21,7 @@ due: 2027-01-21
 ## Implementation (green)
 
 - [ ] `package.json`: `"name": "valkey-market-storefront"`, `"type": "module"`, `"engines": {"node": ">=22.22.0"}`; React and React DOM 19.3.1, `@types/react` 19.3; test libraries, `web-vitals` (now 6.2.3) placement: `web-vitals` stays a dependency, testing libraries move to `devDependencies`.
-- [ ] `typescript` 7.0.2, `tsconfig.json` (target ES2022, `moduleResolution: bundler`, `jsx: react-jsx`, paths `~/*` → `app/*`).
+- [ ] `typescript` 7.1.2 as the only TypeScript (no 5.x or 6.x in `npm ls typescript`; check that `knip`, Biome and React Router typegen work with TypeScript 7 alone; a tool that needs an older compiler is replaced, not pinned beside it, ADR 0020), `tsconfig.json` (target ES2022, `moduleResolution: bundler`, `jsx: react-jsx`, paths `~/*` → `app/*`).
 - [ ] `@biomejs/biome` 2.6.11 with `biome.json` (formatter on, recommended + a11y + React rules); format the codebase in one commit, listed in `.git-blame-ignore-revs`.
 - [ ] `knip` 6.56.2 with `knip.json`.
 - [ ] Scripts: `typecheck`, `lint`, `format`, `knip`; `.nvmrc` with `22`.

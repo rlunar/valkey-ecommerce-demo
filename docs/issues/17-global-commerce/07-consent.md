@@ -4,8 +4,8 @@ labels: [backend, feature:global, tdd, valkey]
 milestone: "M2 Catalog and cart"
 depends_on: ["17-global-commerce/03-viewer-context", "01-auth/02-sessions-and-csrf", "00-platform/07-job-queue"]
 estimate: 4
-start: 2027-02-23
-due: 2027-02-26
+start: 2027-02-24
+due: 2027-03-01
 ---
 ## Context
 

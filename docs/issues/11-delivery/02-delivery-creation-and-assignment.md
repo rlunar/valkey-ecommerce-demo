@@ -4,8 +4,8 @@ labels: [backend, feature:delivery, valkey, postgres, geo, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["11-delivery/01-zones-warehouses-serviceability", "10-checkout/03-payment-and-confirm", "00-platform/07-job-queue", "00-platform/05-outbox-relay"]
 estimate: 4
-start: 2027-05-14
-due: 2027-05-19
+start: 2027-05-13
+due: 2027-05-18
 ---
 ## Context
 

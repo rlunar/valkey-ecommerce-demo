@@ -4,8 +4,8 @@ labels: [backend, feature:sellers, tdd, database, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["28-sellers/01-seller-applications", "18-ldap/03-staff-sign-in", "00-platform/06-projector", "00-platform/10-notification-consumer"]
 estimate: 4
-start: 2027-07-28
-due: 2027-08-02
+start: 2027-07-27
+due: 2027-07-30
 ---
 ## Context
 

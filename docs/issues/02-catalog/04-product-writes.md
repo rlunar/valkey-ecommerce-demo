@@ -4,8 +4,8 @@ labels: [backend, feature:catalog, postgres, api, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["00-platform/05-outbox-relay", "01-auth/02-sessions-and-csrf", "17-global-commerce/01-reference-data-and-config"]
 estimate: 4
-start: 2027-03-11
-due: 2027-03-16
+start: 2027-03-09
+due: 2027-03-12
 ---
 ## Context
 

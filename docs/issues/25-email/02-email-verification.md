@@ -4,8 +4,8 @@ labels: [backend, feature:email, tdd, valkey, security]
 milestone: "M6 Complete shop"
 depends_on: ["25-email/01-email-delivery", "01-auth/01-registration", "01-auth/04-logout-me-refresh", "01-auth/05-user-read-model", "12-rate-limiting/02-fixed-window-middleware"]
 estimate: 3
-start: 2027-08-23
-due: 2027-08-25
+start: 2027-08-24
+due: 2027-08-26
 ---
 ## Context
 

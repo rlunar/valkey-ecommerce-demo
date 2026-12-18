@@ -4,8 +4,8 @@ labels: [backend, feature:reviews, tdd, database, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["22-reviews/02-moderation-and-rating-projection"]
 estimate: 4
-start: 2027-09-01
-due: 2027-09-06
+start: 2027-09-02
+due: 2027-09-07
 ---
 ## Context
 

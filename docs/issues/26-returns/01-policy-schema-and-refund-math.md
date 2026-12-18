@@ -4,8 +4,8 @@ labels: [backend, feature:returns, tdd, database]
 milestone: "M6 Complete shop"
 depends_on: ["00-platform/02-postgres-migrations", "17-global-commerce/01-reference-data-and-config", "17-global-commerce/04-tax-and-shipping"]
 estimate: 3
-start: 2027-08-05
-due: 2027-08-09
+start: 2027-08-09
+due: 2027-08-11
 ---
 ## Context
 

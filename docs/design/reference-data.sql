@@ -41,12 +41,12 @@ INSERT INTO fx_rates (currency, per_pivot, as_of, source) VALUES
 -- AED and KWD are not in the ECB feed: they have no row, so they stay disabled until another provider fills them.
 
 INSERT INTO countries (code, name, default_currency, default_locale, enabled, postal_code_regex) VALUES
-  ('IN', 'India',          'INR', 'en-IN', true,  '^[1-9][0-9]{5}$'),
+  ('IN', 'India',          'INR', 'en-IN', false, '^[1-9][0-9]{5}$'),   -- not supported (owner decision 2026-12-18); INR stays the seed catalog currency
   ('MX', 'Mexico',         'MXN', 'es-MX', true,  '^[0-9]{5}$'),
   ('GB', 'United Kingdom', 'GBP', 'en-GB', false, '^[A-Za-z]{1,2}[0-9][A-Za-z0-9]? ?[0-9][A-Za-z]{2}$'),   -- disabled: GBP is not a launch currency
   ('DE', 'Germany',        'EUR', 'de',    true,  '^[0-9]{5}$'),
-  ('FR', 'France',         'EUR', 'fr',    true,  '^[0-9]{5}$'),
-  ('JP', 'Japan',          'JPY', 'ja',    true,  '^[0-9]{3}-?[0-9]{4}$'),
+  ('FR', 'France',         'EUR', 'fr',    false, '^[0-9]{5}$'),   -- not supported (owner decision 2026-12-18)
+  ('JP', 'Japan',          'JPY', 'ja',    false, '^[0-9]{3}-?[0-9]{4}$'),   -- not supported (owner decision 2026-12-18)
   ('US', 'United States',  'USD', 'en-US', false, '^[0-9]{5}(-[0-9]{4})?$'),   -- disabled: US sales tax is state and local, needs a tax provider
   ('CA', 'Canada',         'CAD', 'en-CA', false, '^[A-Za-z][0-9][A-Za-z] ?[0-9][A-Za-z][0-9]$'),
   ('AU', 'Australia',      'AUD', 'en-AU', false, '^[0-9]{4}$'),

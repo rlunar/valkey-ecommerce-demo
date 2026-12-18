@@ -4,8 +4,8 @@ labels: [backend, feature:trending, valkey, search, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["04-trending/02-trending-consumer-buckets", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context"]
 estimate: 5
-start: 2027-05-20
-due: 2027-05-26
+start: 2027-05-19
+due: 2027-05-25
 ---
 ## Context
 

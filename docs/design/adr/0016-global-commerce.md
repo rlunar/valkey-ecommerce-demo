@@ -132,7 +132,7 @@ Storefront locale keys are `en,es,pt,de,zh`. Missing catalog translations fall b
 
 The seed catalog is priced in INR. EUR is the FX pivot and reporting currency. FX sync must provide rates for the catalog currency and all five display currencies. Delivery eligibility, shipping and destination tax follow the checkout address and the enabled countries in `reference-data.sql`. Choosing Brazilian Portuguese, for example, selects BRL prices without setting a delivery address. [Storefront implementation plan](../features/17-global-commerce.md#512-frontend-plan-issue-1709)
 
-The demo ships to IN, DE, FR, JP and MX with illustrative inclusive rates of 18%, 19%, 20%, 10% and 16% respectively. US fulfillment requires a destination tax provider. Search has its own rollout setting, `SEARCH_LANGUAGES=en,es`, with indexes `idx:products` and `idx:products_es`. Catalog translations carry their review status independently of the UI language.
+The demo ships to **DE and MX only**, with illustrative inclusive rates of 19% and 16%. **IN, FR and JP are not supported** (owner decision, 2026-12-18): their rows stay in `reference-data.sql` with `enabled = false`, so turning one on later is a data change. INR stays the catalog's base currency for the seed; it is never offered to shoppers. Visitors who pick the US, Brazil or China pair browse and see prices in USD, BRL or CNY but can't check out: the cart shows "We don't deliver to your country yet" before checkout starts, not after the address form. US fulfillment requires a destination tax provider. Search has its own rollout setting, `SEARCH_LANGUAGES=en,es`, with indexes `idx:products` and `idx:products_es`. Catalog translations carry their review status independently of the UI language.
 
 ## Alternatives considered
 

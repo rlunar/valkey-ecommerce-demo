@@ -4,8 +4,8 @@ labels: [backend, feature:staff-console, feature:cart-coupons, postgres, valkey,
 milestone: "M6 Complete shop"
 depends_on: ["21-staff-console/02-staff-authz-and-audit", "03-cart-coupons/03-coupon-projection", "03-cart-coupons/05-apply-coupon"]
 estimate: 3
-start: 2027-08-16
-due: 2027-08-18
+start: 2027-08-17
+due: 2027-08-19
 ---
 ## Context
 

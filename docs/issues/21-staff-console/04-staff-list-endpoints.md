@@ -4,8 +4,8 @@ labels: [backend, feature:staff-console, valkey, search, postgres, api, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["21-staff-console/02-staff-authz-and-audit", "02-catalog/04-product-writes", "17-global-commerce/12-launch-configuration", "05-ads/02-ad-projection-and-targeting-sets", "08-analytics/04-orders-index-and-analytics-api", "11-delivery/04-status-changes-and-read-model"]
 estimate: 4
-start: 2027-08-06
-due: 2027-08-11
+start: 2027-08-09
+due: 2027-08-12
 ---
 ## Context
 

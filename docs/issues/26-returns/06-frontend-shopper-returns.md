@@ -4,8 +4,8 @@ labels: [frontend, feature:returns, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["26-returns/02-return-requests", "19-storefront-api/04-checkout-orders-profile"]
 estimate: 3
-start: 2027-10-14
-due: 2027-10-18
+start: 2027-10-18
+due: 2027-10-20
 ---
 ## Context
 

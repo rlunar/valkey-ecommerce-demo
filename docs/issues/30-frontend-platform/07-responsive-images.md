@@ -4,8 +4,8 @@ labels: [frontend, feature:frontend-platform, tdd, performance]
 milestone: "M1 Platform and auth"
 depends_on: ["30-frontend-platform/01-toolchain"]
 estimate: 3
-start: 2027-02-15
-due: 2027-02-17
+start: 2027-02-16
+due: 2027-02-18
 ---
 ## Context
 

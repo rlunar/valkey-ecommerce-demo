@@ -4,8 +4,8 @@ labels: [backend, infra, feature:email, tdd, security, aws]
 milestone: "M6 Complete shop"
 depends_on: ["25-email/01-email-delivery", "15-ci-cd/03-aws-backend-stack", "15-ci-cd/04-k8s-manifests"]
 estimate: 4
-start: 2027-09-30
-due: 2027-10-05
+start: 2027-10-01
+due: 2027-10-06
 ---
 ## Context
 

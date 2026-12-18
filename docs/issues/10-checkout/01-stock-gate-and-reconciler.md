@@ -4,8 +4,8 @@ labels: [backend, feature:checkout, valkey, postgres, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["00-platform/03-valkey-clients", "00-platform/04-catalog-seed-postgres", "00-platform/06-projector"]
 estimate: 3
-start: 2027-04-27
-due: 2027-04-29
+start: 2027-04-23
+due: 2027-04-27
 ---
 ## Context
 

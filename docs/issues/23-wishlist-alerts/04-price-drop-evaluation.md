@@ -4,8 +4,8 @@ labels: [backend, feature:wishlist-alerts, tdd, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["23-wishlist-alerts/03-back-in-stock-consumer", "02-catalog/04-product-writes"]
 estimate: 3
-start: 2027-09-07
-due: 2027-09-09
+start: 2027-09-08
+due: 2027-09-10
 ---
 ## Context
 

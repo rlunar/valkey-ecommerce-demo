@@ -4,8 +4,8 @@ labels: [frontend, feature:staff-console, feature:cart-coupons, feature:ads, tdd
 milestone: "M6 Complete shop"
 depends_on: ["21-staff-console/01-staff-shell", "21-staff-console/03-coupon-admin-api", "21-staff-console/04-staff-list-endpoints", "05-ads/05-rollup-and-stats"]
 estimate: 3
-start: 2027-09-01
-due: 2027-09-03
+start: 2027-09-02
+due: 2027-09-06
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [frontend, feature:staff-console, observability, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["21-staff-console/01-staff-shell", "08-analytics/04-orders-index-and-analytics-api", "09-observability/05-admin-endpoints-and-health", "04-trending/04-sales-leaderboards"]
 estimate: 3
-start: 2027-10-04
-due: 2027-10-06
+start: 2027-10-05
+due: 2027-10-07
 ---
 ## Context
 

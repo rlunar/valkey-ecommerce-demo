@@ -4,8 +4,8 @@ labels: [backend, feature:wishlist-alerts, tdd, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["23-wishlist-alerts/01-wishlist-api-and-guest-merge", "10-checkout/01-stock-gate-and-reconciler", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context"]
 estimate: 3
-start: 2027-08-03
-due: 2027-08-05
+start: 2027-08-04
+due: 2027-08-06
 ---
 ## Context
 

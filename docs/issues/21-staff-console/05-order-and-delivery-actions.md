@@ -4,8 +4,8 @@ labels: [backend, feature:staff-console, feature:checkout, feature:delivery, pos
 milestone: "M6 Complete shop"
 depends_on: ["21-staff-console/04-staff-list-endpoints", "10-checkout/04-cancel-and-expiry-sweep", "10-checkout/05-order-history-and-read-model", "11-delivery/02-delivery-creation-and-assignment", "11-delivery/04-status-changes-and-read-model"]
 estimate: 4
-start: 2027-08-26
-due: 2027-08-31
+start: 2027-08-27
+due: 2027-09-01
 ---
 ## Context
 

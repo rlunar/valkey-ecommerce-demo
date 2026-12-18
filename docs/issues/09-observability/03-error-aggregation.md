@@ -4,8 +4,8 @@ labels: [backend, feature:observability, valkey, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["09-observability/02-log-stream-and-opensearch-forwarder"]
 estimate: 2
-start: 2027-07-06
-due: 2027-07-07
+start: 2027-07-07
+due: 2027-07-08
 ---
 ## Context
 

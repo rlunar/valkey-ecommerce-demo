@@ -4,8 +4,8 @@ labels: [backend, frontend, feature:global, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["17-global-commerce/01-reference-data-and-config", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context", "17-global-commerce/07-consent", "02-catalog/02-catalog-read-api", "30-frontend-platform/02-react-router-framework-mode", "30-frontend-platform/06-styles"]
 estimate: 3
-start: 2027-04-15
-due: 2027-04-19
+start: 2027-04-14
+due: 2027-04-16
 ---
 ## Context
 

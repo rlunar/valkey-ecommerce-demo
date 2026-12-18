@@ -4,8 +4,8 @@ labels: [backend, feature:checkout, valkey, postgres, cron, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["10-checkout/02-checkout-start"]
 estimate: 3
-start: 2027-05-27
-due: 2027-05-31
+start: 2027-05-26
+due: 2027-05-28
 ---
 ## Context
 

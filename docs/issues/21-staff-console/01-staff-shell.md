@@ -1,15 +1,15 @@
 ---
-title: "[Staff] React /staff shell: directory sign-in, route guard, role-aware nav, staff adapter and route registry"
+title: "[Staff] Staff app shell on staff.domain.example: directory sign-in, route guard, role-aware nav, staff adapter and route registry"
 labels: [frontend, feature:staff-console, security, tdd]
 milestone: "M6 Complete shop"
-depends_on: ["21-staff-console/02-staff-authz-and-audit", "18-ldap/03-staff-sign-in", "19-storefront-api/01-api-client-and-auth"]
+depends_on: ["21-staff-console/02-staff-authz-and-audit", "21-staff-console/10-staff-distribution-and-edge-auth", "18-ldap/03-staff-sign-in", "19-storefront-api/01-api-client-and-auth"]
 estimate: 3
-start: 2027-08-12
-due: 2027-08-16
+start: 2027-08-13
+due: 2027-08-17
 ---
 ## Context
 
-[Feature 21](../../design/features/21-staff-console.md) sections 4.3, 5 and 7. Staff sign in with their directory account through `POST /api/staff/login` (18/03) and get the `__Host-staff` cookie and a CSRF token. The shell is a lazy chunk under `/staff/*` in the existing Vite app, so shopper pages never load it. Other features (reviews moderation, returns, seller approval, contact inbox) add their screens through the route registry this issue builds; they depend on this issue.
+[Feature 21](../../design/features/21-staff-console.md) sections 4.3, 5 and 7. Staff sign in with their directory account through `POST /api/staff/login` (18/03) and get the `__Host-staff` cookie and a CSRF token. The shell is the root of the separate staff app (`staff/` workspace, shared code in `packages/ui`) served only from `https://staff.domain.example` ([ADR 0021](../../design/adr/0021-staff-console-separate-origin.md)); on that origin the `/staff` prefix used below is dropped, and the login page is the only page reachable without the edge sign-in. Other features (reviews moderation, returns, seller approval, contact inbox) add their screens through the route registry this issue builds; they depend on this issue.
 
 ## Tests to write first (red)
 

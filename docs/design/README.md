@@ -19,7 +19,8 @@ The ground rules:
 5. [modules/](modules/README.md): one TDD guide per Valkey bundle capability (Path Hash, JSON, Bloom, Search, vector search, LDAP) and the 2026-12-10 plan review.
 6. [critical-path.md](critical-path.md): the dependency graph, the critical path, parallel tracks and dates.
 7. [ci-cd.md](ci-cd.md) for build and deploy, [valkey-modules-review.md](valkey-modules-review.md) for the module review.
-8. Interactive diagrams: `python3 -m http.server -d docs/design/diagrams 8000`, then open <http://localhost:8000>.
+8. [decision-log.md](decision-log.md): every decision with its date, options, reason and links (published at `staff.domain.example/docs/decisions`).
+9. Interactive diagrams: `python3 -m http.server -d docs/design/diagrams 8000`, then open <http://localhost:8000>.
 
 ## Architecture
 
@@ -29,6 +30,9 @@ flowchart LR
   CF -->|static| S3S[(S3 site bucket)]
   CF -->|/api/*| API
   CF -->|/api/stream/*, /api/delivery/*/track| RT
+  ST[Staff browser: console + /docs] --> CF2[CloudFront staff + WAF, signed cookies]
+  CF2 -->|static| S3T[(S3 staff bucket)]
+  CF2 -->|/api/staff/*, /api/admin/*| API
   subgraph node["EC2 Graviton, k3s"]
     API[Flask api]
     RT[Flask realtime SSE]
@@ -71,7 +75,8 @@ flowchart LR
 | [0017](adr/0017-transactional-email.md) | Transactional email: SES in AWS, Mailpit locally, jobs queue, hashed tokens, suppression |
 | [0018](adr/0018-storefront-rendering-and-routing.md) | Storefront: React 19 + React Router 8 framework mode, prerendered catalog, SPA fallback, static hosting |
 | [0019](adr/0019-lean-ui-and-assets.md) | Lean UI: platform widgets instead of jQuery plugins, Bootstrap Sass modules, SVG icons, responsive images, budgets |
-| [0020](adr/0020-frontend-language-data-and-tooling.md) | Frontend tooling: TypeScript 7, generated API types, router-native data, React Compiler, Biome, Vitest, Playwright |
+| [0020](adr/0020-frontend-language-data-and-tooling.md) | Frontend tooling: TypeScript 7 only, `orval`-generated API types, router-native data, React Compiler, Biome, Vitest, Playwright |
+| [0021](adr/0021-staff-console-separate-origin.md) | Staff console and design docs on a second CloudFront distribution with signed-cookie edge sign-in |
 
 ## Features
 
@@ -111,7 +116,7 @@ flowchart LR
 
 ## Milestones
 
-Generated from the `milestone` field of the 191 issue drafts; dates are in [critical-path.md](critical-path.md) (no issue depends on one in a later milestone, and there are no dependency cycles):
+Generated from the `milestone` field of the 193 issue drafts; dates are in [critical-path.md](critical-path.md) (no issue depends on one in a later milestone, and there are no dependency cycles):
 
 | Milestone | Issues |
 |-----------|--------|
@@ -120,7 +125,7 @@ Generated from the `milestone` field of the 191 issue drafts; dates are in [crit
 | M3 Search and discovery | 05-ads (4), 06-full-text-search (4), 07-vector-search (4), 13-recommendations (1), 17-global-commerce (3), 19-storefront-api (2) |
 | M4 Checkout and delivery | 00-platform (1), 04-trending (2), 10-checkout (5), 11-delivery (6), 17-global-commerce (1), 19-storefront-api (3) |
 | M5 Insights and AI | 04-trending (2), 05-ads (1), 08-analytics (5), 09-observability (4), 13-recommendations (5), 14-agentic-search (6), 15-ci-cd (4), 16-backlog (1), 17-global-commerce (1), 18-ldap (2) |
-| M6 Complete shop | 20-storefront-screens (6), 21-staff-console (9), 22-reviews (6), 23-wishlist-alerts (6), 24-flash-sales (7), 25-email (6), 26-returns (7), 27-invoices (7), 28-sellers (6), 29-newsletter-contact (6) |
+| M6 Complete shop | 20-storefront-screens (6), 21-staff-console (11), 22-reviews (6), 23-wishlist-alerts (6), 24-flash-sales (7), 25-email (6), 26-returns (7), 27-invoices (7), 28-sellers (6), 29-newsletter-contact (6) |
 
 ## Validation
 

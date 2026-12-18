@@ -4,8 +4,8 @@ labels: [backend, feature:catalog, api, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["02-catalog/01-product-read-model", "00-platform/01-backend-skeleton", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context"]
 estimate: 5
-start: 2027-03-04
-due: 2027-03-10
+start: 2027-03-02
+due: 2027-03-08
 ---
 ## Context
 

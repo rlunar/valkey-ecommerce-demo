@@ -4,8 +4,8 @@ labels: [backend, feature:invoices, tdd, valkey, database]
 milestone: "M6 Complete shop"
 depends_on: ["27-invoices/01-legal-entities-and-series", "10-checkout/03-payment-and-confirm", "00-platform/05-outbox-relay", "00-platform/07-job-queue", "17-global-commerce/02-money-and-fx", "17-global-commerce/04-tax-and-shipping"]
 estimate: 5
-start: 2027-07-29
-due: 2027-08-04
+start: 2027-08-02
+due: 2027-08-06
 ---
 ## Context
 

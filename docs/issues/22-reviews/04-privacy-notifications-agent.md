@@ -4,8 +4,8 @@ labels: [backend, feature:reviews, tdd, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["22-reviews/03-review-list-and-helpful-votes", "17-global-commerce/08-export-and-delete", "00-platform/10-notification-consumer", "14-agentic-search/02-agent-tools"]
 estimate: 3
-start: 2027-10-06
-due: 2027-10-08
+start: 2027-10-08
+due: 2027-10-12
 ---
 ## Context
 

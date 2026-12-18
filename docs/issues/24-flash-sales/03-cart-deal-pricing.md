@@ -4,8 +4,8 @@ labels: [backend, feature:flash-sales, tdd, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["24-flash-sales/02-deals-read-api", "03-cart-coupons/02-pricing-and-price-locks", "03-cart-coupons/05-apply-coupon"]
 estimate: 3
-start: 2027-08-17
-due: 2027-08-19
+start: 2027-08-18
+due: 2027-08-20
 ---
 ## Context
 

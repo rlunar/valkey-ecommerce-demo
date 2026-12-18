@@ -4,8 +4,8 @@ labels: [backend, feature:newsletter-contact, tdd, database]
 milestone: "M6 Complete shop"
 depends_on: ["29-newsletter-contact/01-subscribers-and-double-opt-in"]
 estimate: 3
-start: 2027-09-10
-due: 2027-09-14
+start: 2027-09-13
+due: 2027-09-15
 ---
 ## Context
 

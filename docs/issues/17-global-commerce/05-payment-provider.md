@@ -4,8 +4,8 @@ labels: [backend, feature:global, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["17-global-commerce/02-money-and-fx", "01-auth/02-sessions-and-csrf", "12-rate-limiting/02-fixed-window-middleware"]
 estimate: 3
-start: 2027-04-28
-due: 2027-04-30
+start: 2027-04-26
+due: 2027-04-28
 ---
 ## Context
 

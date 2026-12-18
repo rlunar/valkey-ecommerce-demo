@@ -4,8 +4,8 @@ labels: [frontend, feature:staff-console, feature:catalog, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["21-staff-console/01-staff-shell", "21-staff-console/04-staff-list-endpoints", "02-catalog/05-product-images", "17-global-commerce/12-launch-configuration"]
 estimate: 4
-start: 2027-09-27
-due: 2027-09-30
+start: 2027-09-28
+due: 2027-10-01
 ---
 ## Context
 
