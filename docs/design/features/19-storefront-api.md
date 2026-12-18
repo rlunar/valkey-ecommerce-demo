@@ -8,7 +8,7 @@ The storefront (`frontend/`; React 19.3, React Router 8 framework mode with prer
 
 | Mock (file) | What it simulates | Replaced by |
 |-------------|-------------------|-------------|
-| `helper/catalog.js` reads `public/data/catalog/*.json` | Catalog, categories, vendors | `GET /api/products`, `/api/categories`, `/api/vendors/:id/products` (feature 02) |
+| `helper/catalog.js` reads `public/data/catalog/*.json` | Catalog, categories, public vendor pages | Product browse and detail by ID or slug, category tree, vendor directory and detail by ID or slug, and products by vendor ID. [Catalog API](02-catalog.md#4-api) |
 | `helper/shop.js` (`valkey-shop:v1`) | Cart, coupon `VALKEY10`, totals with fixed GST and delivery fee | `/api/cart*` (feature 03), tax and shipping from the API (17/04) |
 | `helper/auth.js` (`valkey-shop:users:v1`, PBKDF2 in the browser) | Register, log in, lockout, sessions | `/api/auth/*` (feature 01) |
 | `helper/orders.js` (`valkey-shop:accounts:v2`) | Profile, addresses, orders, order status from the clock | `/api/users/me*`, `/api/checkout/*`, `/api/orders*` (features 01, 10) |
@@ -18,7 +18,7 @@ The storefront (`frontend/`; React 19.3, React Router 8 framework mode with prer
 
 Each mock stays as the **offline mode** for the static CloudFront demo: `VITE_API_MODE=mock` keeps today's behaviour; `VITE_API_MODE=api` (default in development with the backend) uses the API. Both modes run the same component tests.
 
-Out of scope: vendor and admin UIs, the agentic search UI (feature 14), payment provider widgets (17/05 returns a redirect URL the page follows).
+The seller dashboard, admin UIs, agentic search UI (feature 14) and payment provider widgets are outside this feature. The payment route follows the redirect URL from 17/05.
 
 ## 2. Requirements traceability
 
@@ -57,7 +57,8 @@ sequenceDiagram
 
 | Failure | Behaviour |
 |---------|-----------|
-| API unreachable | Banner "We can't reach the shop right now"; cart and checkout buttons disabled; catalog falls back to the static JSON |
+| Network failure or dependency `503` in the browser | Show "We can't reach the shop right now" and disable cart and checkout. Display a matching static catalog entry when available. A new slug without a local entry shows the unavailable state. |
+| Product or vendor detail responds with `404` | Render the route's unavailable page with `noindex`, including for a previously prerendered slug. |
 | `401` on a protected page | Same redirect as the mock: `/account?next=<path>` (`safeNext` allows same-site paths only) |
 | `429` | Show `Retry-After` seconds on the form |
 | SSE drops | `EventSource` reconnects with `Last-Event-ID`; after 3 failures the page polls `GET /api/delivery/:id` every 15 s |

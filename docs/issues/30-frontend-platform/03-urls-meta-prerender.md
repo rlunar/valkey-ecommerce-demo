@@ -4,8 +4,8 @@ labels: [frontend, feature:frontend-platform, tdd, seo]
 milestone: "M1 Platform and auth"
 depends_on: ["30-frontend-platform/02-react-router-framework-mode"]
 estimate: 3
-start: 2027-02-12
-due: 2027-02-16
+start: 2027-02-09
+due: 2027-02-11
 ---
 ## Context
 
@@ -16,6 +16,7 @@ due: 2027-02-16
 - [ ] `routes.test.ts`: `/product-details?id=<id>` redirects to `/p/<slug>`, `/vendor-details?id=` to `/vendors/<slug>`, `/blog-details` to `/blog/<slug>` (table in the feature doc section 4).
 - [ ] `prerender.test.ts` (runs on `build/client`): every product in `public/data/catalog/products.json` has `p/<slug>/index.html` whose `<h1>` is the product name, whose `<link rel=canonical>` is absolute, whose `hreflang` links cover `ENABLED_LOCALES`, and whose JSON-LD parses as a schema.org `Product` with an `Offer` in `USD`; same for categories and vendors.
 - [ ] `test_sitemap_lists_every_prerendered_url`: `sitemap.xml` has exactly the prerendered public URLs, each with `<lastmod>`; `robots.txt` disallows `/staff`, `/account`, `/checkout`, `/cart` and points to the sitemap.
+- [ ] Stub two pages each of product slugs and vendors. Include a trailing-hyphen product slug and an active vendor with zero products on the final pages. Check their HTML, canonical URLs and sitemap entries in each configured locale. A failed page request fails the API-mode build.
 - [ ] `test_json_ld_escapes_script_close`: a product named `</script><img src=x>` produces JSON-LD that still parses and no extra element.
 - [ ] `test_personal_routes_are_noindex`: `/cart`, `/checkout`, `/account`, `/orders` render `<meta name=robots content=noindex>` and are not prerendered.
 - [ ] With `/` prerendered, verify a direct request to `/` serves the generated home page from `index.html` and reloading `/cart` serves the root `HydrateFallback` from `__spa-fallback.html`.
@@ -24,7 +25,7 @@ due: 2027-02-16
 ## Implementation (green)
 
 - [ ] Slugs: `slug` from `products.json` / categories / vendors; category paths from the category tree.
-- [ ] `prerender` function in `react-router.config.ts` listing the URLs from the catalog (mock mode: the JSON files; API mode: `GET /api/products`, `/api/categories`, `/api/vendors` at build time); route `loader`s read the same source.
+- [ ] In `react-router.config.ts`, discover routes from the committed JSON in mock mode. In API mode, follow `GET /api/products/slugs` and `GET /api/vendors` through their final cursors, and read the category tree from `GET /api/categories`. Fetch public page detail by slug in its locale and `DEFAULT_CURRENCY` from the same source. M1 uses fixtures for the API contract. [Catalog API](../../design/features/02-catalog.md#4-api)
 - [ ] When `/` first produces its own `index.html`, update `SpaRewrite` in the same release. Route `/` to `/index.html` and other extensionless storefront paths to `/__spa-fallback.html` until issue 08 adds per-page routing. Pass file requests through.
 - [ ] `meta` exports per route (title, description, canonical, `hreflang`, Open Graph image); `app/seo/jsonLd.ts` serializing with `</` escaped.
 - [ ] `app/seo/sitemap.ts` run after prerender (Vite plugin `closeBundle` hook) writing `sitemap.xml`; `public/robots.txt` updated.

@@ -41,7 +41,8 @@ Out of scope: visual redesign; API wiring (feature 19); new screens (features 20
 No PostgreSQL or Valkey changes. Build-time inputs:
 
 - Mock mode: `public/data/catalog/{products,categories,vendors,brands}.json` (committed).
-- API mode: `GET /api/products?limit=100` (cursor through all pages), `GET /api/categories`, `GET /api/vendors` from the deployed API at build time, in `DEFAULT_CURRENCY` and each enabled locale.
+- In API mode, discover product routes with `GET /api/products/slugs?limit=100`, vendor routes with `GET /api/vendors?limit=100`, and category paths with `GET /api/categories`. Follow each list's own `nextCursor` until it is `null`. This includes active vendors with zero products.
+- Use the stored slugs verbatim in every locale. Product and vendor route loaders fetch public detail by slug. The build requests each page in its locale and `DEFAULT_CURRENCY` without a session. A direct browser visit uses the slug in the URL, including when the product was published after the build. [Catalog API](02-catalog.md#4-api)
 - `app/api/schema.d.ts`, generated from the backend's `openapi.json` (ADR 0020).
 
 ## 4. API
@@ -77,7 +78,8 @@ sequenceDiagram
   participant CF as CloudFront
   participant KVS as CloudFront KeyValueStore
   participant B as Browser
-  CI->>API: GET /api/products, /categories, /vendors (DEFAULT_CURRENCY, each locale)
+  CI->>API: Page through /api/products/slugs and /api/vendors, get /api/categories
+  CI->>API: Fetch page detail in DEFAULT_CURRENCY for each locale
   CI->>CI: react-router build, prerender /p/slug, /c/..., sitemap.xml
   CI->>S3: upload static/ (1 year), then HTML (no-cache)
   CI->>KVS: publish paths with uploaded HTML
@@ -113,7 +115,7 @@ flowchart LR
 | Failure | Behaviour |
 |---------|-----------|
 | API down during the deploy build | Build fails; the previous prerendered site stays live (HTML is uploaded last, ADR 0018) |
-| Product created after the last build | SPA fallback renders it from `clientLoader`; it becomes crawlable at the next build (nightly) |
+| Product created after the last build | The SPA fallback's `clientLoader` calls `GET /api/products/by-slug/:slug`. Once projected, the product opens directly. The next build adds its HTML and sitemap entry. |
 | Route-index lookup fails | Recognized storefront pages use the SPA fallback. File requests and API behaviors bypass the index. |
 | Product archived after the last build | Its prerendered page still exists until the next build; the `clientLoader` gets `404` and renders "no longer available" with `noindex` and links to the category |
 | Stale price in prerendered HTML | Never used for a decision: the `clientLoader` price replaces it, cart and checkout always price on the server (feature 03) |

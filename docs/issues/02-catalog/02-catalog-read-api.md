@@ -1,11 +1,11 @@
 ---
-title: "[Catalog] GET /api/products/:id with breadcrumbs, GET /api/categories tree, cards in the viewer's currency and language"
+title: "[Catalog] Product detail by ID or slug, route discovery, category tree and localized cards"
 labels: [backend, feature:catalog, api, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["02-catalog/01-product-read-model", "00-platform/01-backend-skeleton", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context"]
 estimate: 5
-start: 2027-03-03
-due: 2027-03-09
+start: 2027-03-04
+due: 2027-03-10
 ---
 ## Context
 
@@ -18,6 +18,8 @@ Global model: `features/catalog/present.py` (`viewer_price`, `resolve_locale`) a
 - [ ] Contract `test_get_product_returns_contract_without_embedding`, including `breadcrumbs` root first.
 - [ ] Contract `test_get_product_404_for_archived_and_unknown`; `test_get_product_draft_visible_to_owner_only`.
 - [ ] Contract `test_get_product_400_for_wrong_domain_id` (`category:<uuid>` as a product ID).
+- [ ] Fetch a published product by its exact slug with PostgreSQL stopped. Compare body, stock, locale, currency and cache headers with its ID response. Cover a prefix miss, a trailing-hyphen seed slug, and anonymous reads of draft and archived products. Staff draft previews still use the ID route.
+- [ ] Page through `GET /api/products/slugs` with 1,001 active products and additional drafts. Each active ID and its stored slug appears once, and the final cursor is `null`. Reject malformed cursors and out-of-range limits.
 - [ ] Integration `test_three_level_tree_round_trip`: a seeded `/a/b/c` comes back nested.
 - [ ] Integration `test_category_tree_scan_follows_string_cursor` with `COUNT 3`.
 - [ ] Integration `test_category_tree_served_when_cache_down` (valkey-cache stopped).
@@ -33,11 +35,12 @@ Global model: `features/catalog/present.py` (`viewer_price`, `resolve_locale`) a
 
 - [ ] `features/catalog/api.py`: blueprint routes; `service.py`: `get_product`, `category_tree`.
 - [ ] `DETAIL_PATHS` constant listing every contract path except `$.embedding` and `$.priceOverrides`.
+- [ ] Implement the public slug detail and slug enumeration routes from feature 02 section 4. Reuse the ID detail reader after resolving the exact slug. Expose both operations in OpenAPI.
 - [ ] `features/catalog/present.py`, `features/catalog/cards.py` (code in 02-catalog section 3.2); metrics `catalog_price_source_total{source}` and `catalog_locale_fallback_total{wanted_language}`.
 
 ## Acceptance criteria
 
-- [ ] Both endpoints answer from Valkey only (PostgreSQL stopped in the test).
+- [ ] Product detail by ID and by slug, slug enumeration, and the category tree answer from Valkey with PostgreSQL stopped.
 
 ## Out of scope
 

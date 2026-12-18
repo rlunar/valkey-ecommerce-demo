@@ -1,5 +1,5 @@
 ---
-title: "[Catalog] Product listings with filters and Search 1.3 cursor pagination"
+title: "[Catalog] Filtered product listings with Search 1.3 cursors and the public vendor directory"
 labels: [backend, feature:catalog, valkey, search, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["02-catalog/01-product-read-model", "02-catalog/02-catalog-read-api", "06-full-text-search/01-index-and-settings", "06-full-text-search/02-query-builder", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context"]
@@ -22,6 +22,8 @@ Global model: `minPrice` and `maxPrice` are minor units of the viewer's currency
 - [ ] Integration `test_listing_filters_price_brand_color_material_vendor`: each equals a Python filter over `products.json`.
 - [ ] Integration `test_expired_cursor_falls_back_to_offset` (`MAXIDLE 1000`, read after 1.5 s).
 - [ ] Integration `test_last_page_returns_null_cursor` (server returns cursor `0`).
+- [ ] Test the public vendor directory with duplicate names, an active vendor with zero products, suspended and archived vendors, and a country filter. Follow every cursor and check the public field allowlist. Vendor detail resolves both ID and slug and returns `404` for inactive vendors.
+- [ ] Verify the vendor page cache expires after 60 s, distinguishes filters and cursors, and falls through to PostgreSQL when the cache is down.
 - [ ] Integration `test_pagination_is_stable_under_writes`: archiving a product after page 1 drops it from page 2 without duplicates.
 - [ ] Integration `test_brand_filter_attack_string_matches_nothing` (`brand=x} | @status:{archived}`).
 - [ ] Contract: response `{items, nextCursor, total, priceFilterApproximate}`; `404` for an unknown category or vendor; `Cache-Control: no-store`.
@@ -32,6 +34,7 @@ Global model: `minPrice` and `maxPrice` are minor units of the viewer's currency
 ## Implementation (green)
 
 - [ ] `features/catalog/listing.py` using `search/query.py` `Filters` and `filter_clause`.
+- [ ] Deliver `GET /api/vendors` and `GET /api/vendors/:id` in M2. List active vendors from PostgreSQL in `(name, id)` keyset order, cache pages for 60 s by filters and cursor, and read through to PostgreSQL when the cache is unavailable. Resolve a vendor slug via `vendors.slug` and present the public fields of the active `vendor:<uuid>` projection. Use the response contracts in [feature 28](../../design/features/28-sellers.md#4-api).
 - [ ] First page in one non-atomic `Batch`: `FT.AGGREGATE ... WITHCURSOR` and `FT.SEARCH <query> LIMIT 0 0`.
 - [ ] `ops/valkey/valkey-state.conf`: `search.cursor-max-idle-ms 300000` (with 06-full-text-search/01).
 

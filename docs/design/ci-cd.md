@@ -37,7 +37,7 @@ All jobs run with `permissions: contents: read` unless they need more. Runners: 
 | `ci.yml` | `pull_request`, `push` to `main` | `backend-lint` (ruff, mypy, import-linter), `backend-unit`, `backend-integration` (testcontainers; Docker is on the runner), `migrations` (`alembic upgrade head` vs `schema.sql`), `frontend` (`npm ci`, `typecheck`, `biome ci`, `knip`, `vitest run`, `npm run build` in mock mode with prerendering, `size-limit`, Playwright with axe on three engines, `npm audit --omit=dev --audit-level=high`; issue 30/09), `docs` (render every mermaid block with Mermaid CLI 12.2.0, apply `schema.sql` to `postgres:18`, check `diagrams.json` against the ADR list), `cdk` (`npx cdk synth` with cdk-nag, no deploy), `image` (build arm64 image, Trivy scan, fail on fixable HIGH/CRITICAL) |
 | `images.yml` | `push` to `main` | Build `linux/arm64` on `ubuntu-24.04-arm` and `linux/amd64` on `ubuntu-24.04`, push by digest, merge into one manifest tagged `sha-<commit>`; SBOM and provenance attestations; cosign keyless signature. `permissions: packages: write, id-token: write, attestations: write` |
 | `deploy.yml` | `workflow_run` of `images.yml` on `main`, or manual | Environment `production` (required reviewer). OIDC role, `cdk deploy`, manifests to S3, SSM Run Command, smoke tests. `permissions: id-token: write, contents: read` |
-| `nightly.yml` | `schedule` daily | Log-forwarder test against `opensearchproject/opensearch:3.10.1`, `uv pip audit`/`npm audit` report, rebuild image to pick up base-image fixes |
+| `nightly.yml` | `schedule` daily | Log-forwarder test against `opensearchproject/opensearch:3.10.1`, `uv pip audit`/`npm audit` report, rebuild image to pick up base-image fixes, refresh public catalog pages from the deployed API (section 6) |
 | `docs-issues.yml` | manual | Runs `scripts/create-issues.sh --apply` with `GITHUB_TOKEN` (`issues: write`) |
 
 ### Pinned actions
@@ -146,7 +146,11 @@ Migrations follow expand/contract: a release may only add columns, tables or ind
 
 ## 6. Frontend deploys
 
-`deploy.yml` builds the frontend (`npm ci && npm run build`) and runs `npx cdk deploy ValkeyShopStaticSite --require-approval never` through the OIDC role, which assumes the CDK bootstrap roles. `infra/deploy.sh -y` remains for laptop deploys with ADA credentials and the mandatory `ACCOUNT_ID` from `infra/.env`.
+1. Deploy the backend and its CloudFront API behavior. Use the currently published storefront artifact for this infrastructure step. On the first deployment to an empty site, the M1 mock build can supply the initial shell.
+2. After the node rollout and smoke tests pass, run `npm ci` and `npm run build` with `VITE_API_MODE=api` against the public shop origin. Read every page of `/api/products/slugs` and `/api/vendors` and the category tree without cookies. A failed catalog request fails the build before publication.
+3. Publish the completed `build/client` with `npx cdk deploy ValkeyShopStaticSite --require-approval never` through the OIDC role. Nightly catalog refreshes use the deployed frontend revision and the same build and publication steps. [Publication order](../issues/30-frontend-platform/08-cloudfront-prerender-hosting.md)
+
+`infra/deploy.sh -y` remains available for laptop deploys with ADA credentials and `ACCOUNT_ID` from `infra/.env`.
 
 ## 7. Backups and recovery
 

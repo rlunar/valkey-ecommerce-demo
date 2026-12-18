@@ -4,8 +4,8 @@ labels: [backend, feature:vector-search, postgres, valkey, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["00-platform/07-job-queue", "02-catalog/04-product-writes"]
 estimate: 4
-start: 2027-03-31
-due: 2027-04-05
+start: 2027-04-01
+due: 2027-04-06
 ---
 ## Context
 

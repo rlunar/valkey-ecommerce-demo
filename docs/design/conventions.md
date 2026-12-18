@@ -147,6 +147,7 @@ Primary read models use the API ID as the key (`product:0192d4e6-...`). Derived 
 | `user:<uuid>`, `product:<uuid>`, `category:<uuid>`, `vendor:<uuid>`, `order:<uuid>`, `ad:<uuid>`, `coupon:<CODE>`, `delivery:<trackingId>` | JSON read models with a `version` field | none | 00, 02, 03, 05, 10, 11 |
 | `category_tree` | Path Hash, path = `/<slug>/<slug>/` (one trailing `/`, same reason as `ratelimit:rules`; the API strips it) | none | 02 |
 | `product_i18n:<uuid>` | JSON `{ "<locale>": {name, shortDescription, description, features} }`, projected from `product_translations` | none | 02 |
+| `product_slugs` | Sorted set of active products. Members are `<stored slug>\|<productId>`, all at score 0, for exact lookup and paginated prerender discovery | none | 02 |
 | `category_i18n:<uuid>` | JSON `{ "<locale>": {name} }` | none | 02 |
 | `product_<lang>:<uuid>` | Search document for language `<lang>` in `SEARCH_LANGUAGES` (translated and folded text plus the filter fields; no vector) | none | 06 |
 | `idx:products_<lang>` | Search index on `product_<lang>:` with `LANGUAGE <lang>` (the default-locale index is `idx:products`) | | 06 |
@@ -244,7 +245,7 @@ Pub/Sub channels (not keys): `notify:<userId>`, `delivery:location:<trackingId>`
 | `semcache:<sha256(model + "\n" + ctx + "\n" + question)>` | Hash `model ctx scope answer embedding`, where `ctx` is `locale:currency:country` | 1 h | 14 |
 | `idx:semcache` | Search index on `semcache:` | | 14 |
 | `recs:feed:<viewerId>` | String (JSON) | 60 s | 13 |
-| `cache:v1:reviews:<hash>`, `cache:v1:deals:<hash>`, `cache:v1:vendors:<hash>` | String (JSON), same rules as the `cache:v1:<route>` row | 60 s | 22, 24, 28 |
+| `cache:v1:reviews:<hash>`, `cache:v1:deals:<hash>`, `cache:v1:vendors:<hash>` | String (JSON), same rules as the `cache:v1:<route>` row | 60 s | 22, 24, 02 respectively |
 
 Losing `valkey-cache` must never change a business result, only latency.
 

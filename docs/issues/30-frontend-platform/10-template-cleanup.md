@@ -4,8 +4,8 @@ labels: [frontend, feature:frontend-platform, tdd]
 milestone: "M1 Platform and auth"
 depends_on: ["30-frontend-platform/02-react-router-framework-mode"]
 estimate: 2
-start: 2027-02-17
-due: 2027-02-18
+start: 2027-02-18
+due: 2027-02-19
 ---
 ## Context
 

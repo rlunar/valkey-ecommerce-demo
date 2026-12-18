@@ -28,7 +28,7 @@ due: 2027-08-02
 
 - [ ] `features/sellers/review.py` (`approve`, `reject`, `suspend`, `reactivate`) with the SQL of section 5.2.
 - [ ] Admin endpoints under `/api/admin/seller-applications` and `/api/admin/vendors/:id/*` (staff session, CSRF).
-- [ ] Projector: vendor read model gains `status`, `country`; `notify` group handles `user.seller_approved` and `user.seller_rejected`.
+- [ ] Send approval and status changes through the catalog's vendor projector. Handle `user.seller_approved` and `user.seller_rejected` in the `notify` group.
 
 ## Acceptance criteria
 

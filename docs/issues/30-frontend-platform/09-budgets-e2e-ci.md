@@ -4,8 +4,8 @@ labels: [frontend, feature:frontend-platform, tdd, ci, a11y, performance]
 milestone: "M1 Platform and auth"
 depends_on: ["30-frontend-platform/03-urls-meta-prerender", "30-frontend-platform/06-styles", "30-frontend-platform/07-responsive-images", "30-frontend-platform/10-template-cleanup"]
 estimate: 3
-start: 2027-02-19
-due: 2027-02-23
+start: 2027-02-22
+due: 2027-02-24
 ---
 ## Context
 

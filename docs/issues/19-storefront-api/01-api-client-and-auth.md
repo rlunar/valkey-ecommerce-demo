@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront, tdd, security]
 milestone: "M2 Catalog and cart"
 depends_on: ["01-auth/03-login", "01-auth/04-logout-me-refresh", "30-frontend-platform/02-react-router-framework-mode"]
 estimate: 2
-start: 2027-03-23
-due: 2027-03-24
+start: 2027-03-24
+due: 2027-03-25
 ---
 ## Context
 

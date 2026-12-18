@@ -4,8 +4,8 @@ labels: [frontend, infra, feature:frontend-platform, tdd, security]
 milestone: "M1 Platform and auth"
 depends_on: ["30-frontend-platform/03-urls-meta-prerender", "30-frontend-platform/05-icons-and-fonts"]
 estimate: 3
-start: 2027-02-18
-due: 2027-02-22
+start: 2027-02-16
+due: 2027-02-18
 ---
 ## Context
 

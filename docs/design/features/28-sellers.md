@@ -15,7 +15,7 @@ In scope:
 - Staff review: list, approve, reject (staff role `admin`, feature 18). Approval creates the `vendors` row, links the user (`role = 'vendor'`, `vendor_id`), writes `vendor.created` and `user.updated` to the outbox, and notifies the applicant.
 - Vendor-scoped API under `/api/vendor/*`: own products including drafts, own order lines, monthly sales, low-stock list and settings. Product create and edit reuse `POST /api/products` and `PATCH /api/products/:id` unchanged.
 - Low-stock alerts: the `low-stock` CronJob, at most one alert per product per 24 hours.
-- Public vendor pages: `GET /api/vendors`, `GET /api/vendors/:id` (the `vendor:<uuid>` read model), `GET /api/vendors/:id/products` (exists, 02).
+- Seller approval and suspension feed the public vendor pages. Feature 02 delivers the directory, detail and vendor product endpoints in M2. Feature 19 connects the storefront in M3.
 - Frontend: the application form on `/become-seller`, `/vendor/dashboard/*` screens, the staff review screen in the staff console, and the vendor pages on the API.
 
 Out of scope: payouts, commissions and settlement (the application records a `payout_currency` only); real KYC (document upload, sanctions screening); several users per vendor (v1 links only the applicant); vendor self-service edits to the vendor profile after approval (staff edit via SQL, then `flask projections rebuild vendor`); suspending a vendor's products from listings (a suspended vendor's writes are refused, its products stay listed until staff archive them); vendor access to shopper names, emails or addresses.
@@ -126,7 +126,7 @@ No outbox aggregate is added: applications have no read model. Approval writes t
 | `lock:job:low-stock` | String (00, `lock:job:<name>`) | job timeout | `SET lock:job:low-stock <owner> NX PX 600000` |
 | `cache:v1:vendors:<sha256(query + currency + locale + country)>` | String on `valkey-cache` (existing `cache:v1:<route>:...` row) | 60 s | `SET ... EX 60` |
 
-The vendor read model gains `status` and `country` from `vendors` (projector change in issue 05); it never carries `email`, `phone`, `payout_currency`, the address lines, or `low_stock_threshold`.
+The M2 catalog projector includes `status`, `country` and `joinedAt` in the vendor read model. Issue 05 verifies that approval and suspension update the public pages. The public field lists are in section 4.
 
 ## 4. API
 
@@ -310,7 +310,7 @@ PostgreSQL is used rather than `stock:<productId>` because the gate counter can 
 8. Authorization suite (one test per route, vendor A against vendor B's data): `test_vendor_lists_only_own_products_including_drafts`, `test_vendor_order_lines_are_scoped`, `test_vendor_order_lines_have_no_pii` (response keys checked against an allowlist), `test_vendor_low_stock_is_scoped`, `test_vendor_routes_take_no_vendor_id` (a `vendorId` query parameter is ignored), `test_customer_gets_403_on_vendor_routes`, `test_suspended_vendor_writes_are_403`.
 9. Integration `test_vendor_sales_match_order_items`: three confirmed orders in INR, JPY and EUR give `byCurrency` equal to the SQL sum; `rank` equals `ZREVRANK lb:vendor_sales:<YYYYMM> <vendorId> WITHSCORE` plus one.
 10. Integration `test_low_stock_alert_once_per_day` (`SET ... NX EX 86400` returns nil on the second run), `test_alert_goes_only_to_the_vendors_users`, `test_alert_rearms_when_stock_recovers` (key deleted, the next drop alerts), `test_threshold_zero_alerts_only_when_sold_out`.
-11. Integration `test_vendor_list_shows_active_vendors_only`, `test_vendor_detail_by_slug_and_id`, `test_vendor_detail_has_no_email_or_phone`, `test_vendor_list_is_cached_60s`.
+11. Integration: approve a vendor, publish its first product, then suspend the vendor. Verify the directory and the public detail page at each transition.
 12. Integration (privacy) `test_export_includes_seller_applications`, `test_deletion_removes_open_applications`.
 13. Frontend: `SellerApplicationForm.test.jsx` (field errors from the server's `details`), `VendorDashboard.test.jsx` (routes guarded by role, low-stock badge), `StaffSellerReview.test.jsx` (approve sends `expectedVersion`, `409 version_conflict` reloads), `VendorPage.test.jsx` (mock and API adapters).
 14. End-to-end (Playwright): apply → staff approves → the same browser opens the dashboard → creates a draft product → publishes it → the product appears on the vendor page.
@@ -321,7 +321,7 @@ PostgreSQL is used rather than `stock:<productId>` because the gate counter can 
 - [`28-sellers/02`](../../issues/28-sellers/02-approval-and-vendor-creation.md) Staff review: approve, reject, suspend
 - [`28-sellers/03`](../../issues/28-sellers/03-vendor-scoped-api.md) Vendor API: products, order lines, sales, and the authorization suite
 - [`28-sellers/04`](../../issues/28-sellers/04-low-stock-alerts.md) Low-stock alerts
-- [`28-sellers/05`](../../issues/28-sellers/05-vendor-storefront-api.md) Public vendor pages on the API
+- [`28-sellers/05`](../../issues/28-sellers/05-vendor-storefront-api.md) Approval and suspension on the public vendor pages
 - [`28-sellers/06`](../../issues/28-sellers/06-seller-frontend.md) Become-seller form, vendor dashboard and staff review screen
 
 ## 11. Open questions
