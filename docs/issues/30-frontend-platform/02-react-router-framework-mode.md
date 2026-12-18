@@ -18,11 +18,13 @@ due: 2027-02-05
 - [ ] Build test: `build/client` has one JS chunk per route module and a shell chunk; the home page's module graph contains no checkout, account or blog module.
 - [ ] `RequireAuth` becomes a `clientLoader` redirect: `test_protected_route_redirects_to_account_with_next` (same `safeNext` rule as feature 19).
 - [ ] `build/client/__spa-fallback.html` exists and contains the root `HydrateFallback`.
+- [ ] Serve the production build locally with the same Content-Security-Policy header that CDK configures for CloudFront. In a fresh browser session, open `/product-details?id=<id>` for an in-stock mock product, click **Add to cart** once, and check that the cart badge shows 1. Fail the test on any script CSP violation. [CloudFront policy](../../../infra/lib/static-site-stack.ts)
 
 ## Implementation (green)
 
 - [ ] `@react-router/dev` 8.5.5 Vite plugin replacing `@vitejs/plugin-react` as the app entry (keep the React Compiler preset); `react-router.config.ts` with `ssr: false`, `splitRouteModules: true`, `appDirectory: "app"`.
 - [ ] Move `src/` to `app/`: `root.tsx` (document, `<Meta>`, `<Links>`, `<Scripts>`, viewer context provider, `HydrateFallback`), `routes.ts`, one module per page under `app/routes/` wrapping the existing page components.
+- [ ] During the static build, write React Router's executable inline scripts to content-hashed files under `/static/`. Reference them from the generated HTML, preserving script types and execution order so hydration works with `script-src 'self'`.
 - [ ] Replace `react-router-dom` imports with `react-router` / `react-router/dom`; remove `BrowserRouter`, `RouteScrollToTop` (use `<ScrollRestoration>`) and the `key={currency}` remount; currency and locale changes call `revalidate()`.
 - [ ] Remove `index.html` (the root route renders the document); move its meta tags into `root.tsx` `meta`/`links`.
 - [ ] Keep `npm start` on port 3000 and `build/` as the output folder that `infra/` uploads (`buildDirectory: "build"`; static files under `build/client`); update `infra/lib/static-site-stack.ts` source path in issue 08.
@@ -30,6 +32,7 @@ due: 2027-02-05
 ## Acceptance criteria
 
 - [ ] Every page of today's site works at its current URL in `npm run dev` and in `npm run build && npm run preview`.
+- [ ] With the production CSP applied to the built storefront, clicking **Add to cart** changes the cart count from 0 to 1.
 - [ ] The home page downloads under 40% of today's JavaScript (measured, numbers in the PR).
 
 ## Out of scope
