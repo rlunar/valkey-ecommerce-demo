@@ -1734,7 +1734,7 @@
      "id": "cf",
      "label": "CloudFront + WAF",
      "group": "edge",
-     "detail": "Maps /p/slug to its index.html; personal paths to the SPA fallback."
+     "detail": "Looks up built public paths in CloudFront KeyValueStore. New product and personal URLs use the SPA fallback."
     },
     {
      "id": "pr",
@@ -1777,13 +1777,13 @@
     {
      "source": "cf",
      "target": "pr",
-     "label": "catalog paths",
+     "label": "built catalog paths",
      "kind": "chosen"
     },
     {
      "source": "cf",
      "target": "fb",
-     "label": "personal paths",
+     "label": "personal and new product paths",
      "kind": "chosen"
     },
     {

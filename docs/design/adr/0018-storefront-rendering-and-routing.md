@@ -25,7 +25,7 @@ The current majors on the npm registry (2026-12-17): `react` 19.3.1, `react-rout
 - **SEO is part of the route.** Each public route exports `meta` (title, description, canonical, `hreflang` per enabled locale, Open Graph) and the product route adds schema.org `Product` JSON-LD. The build writes `sitemap.xml` (one entry per prerendered URL, with `<lastmod>`) and keeps `robots.txt` disallowing `/staff`, `/account`, `/checkout`, `/cart`.
 - **Currency and locale changes don't remount.** Viewer preferences live in a root-route context and trigger `revalidate()` on the loaders that depend on them (feature 17/09).
 - **Freshness.** The deploy workflow rebuilds and uploads the prerendered pages on every deploy and on a nightly schedule. A product created between builds has no prerendered page: CloudFront serves the SPA fallback, whose `clientLoader` renders it, so no product URL is ever a dead link; the next build makes it crawlable.
-- **CloudFront** (issue 30/08): the viewer-request function maps `/p/<slug>` to `/p/<slug>/index.html` for the prerendered sections and every other HTML path to `/__spa-fallback.html`; real files (`/static/*`, `/assets/*`, `/data/*`) pass through unchanged. HTML is `no-cache`; hashed bundles keep the one-year cache.
+- **CloudFront routing** uses an index of the public pages emitted by the build. The viewer-request function checks the locale-qualified path in CloudFront KeyValueStore. A built page serves its own `index.html`. A new catalog path, personal route or legacy redirect serves `/__spa-fallback.html`. Unknown page paths return `404`. Files pass through to S3, and API behaviors preserve their own responses. HTML uses `no-cache` and hashed bundles keep their one-year cache. [Hosting issue](../../issues/30-frontend-platform/08-cloudfront-prerender-hosting.md)
 
 ## Alternatives considered
 
@@ -48,7 +48,7 @@ The current majors on the npm registry (2026-12-17): `react` 19.3.1, `react-rout
 ```mermaid
 flowchart LR
   B[Browser] --> CF[CloudFront + WAF]
-  CF -->|"/p/slug, /c/..., /vendors/..., /"| PR[(Prerendered HTML in S3)]
+  CF -->|"Built public pages, including /"| PR[(Prerendered HTML in S3)]
   CF -->|"/cart, /checkout, /account, /staff/*, new products"| FB[(__spa-fallback.html)]
   CF -->|/static/* hashed| JS[(Route chunks, 1 year cache)]
   CF -->|/api/*| API[Flask API, k3s]

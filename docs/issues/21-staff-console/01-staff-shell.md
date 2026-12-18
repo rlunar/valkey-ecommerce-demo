@@ -26,7 +26,7 @@ due: 2027-08-16
 - [ ] `src/staff/StaffApp.jsx` loaded with `React.lazy` from `App.jsx` at `/staff/*`; `StaffAuthProvider` (uid, role, permissions, CSRF in memory, refreshed by `GET /api/staff/me` on load).
 - [ ] `src/staff/api/staffClient.js` built on `src/api/client.js` (19/01) with the staff CSRF token; `src/staff/routes.js` registry and `RequirePermission`.
 - [ ] Layout: sidebar nav, header with uid, role and sign-out, session-expiry banner 5 minutes before `expiresAt`. Valkey brand styles from the storefront.
-- [ ] CloudFront: `/staff/*` serves `index.html` (SPA fallback already used by the storefront); `Cache-Control: no-store` on `/api/staff/*` (backend).
+- [ ] CloudFront serves the storefront SPA fallback at `/__spa-fallback.html` for `/staff/*`. The backend sends `Cache-Control: no-store` on `/api/staff/*`. [Storefront routing](../30-frontend-platform/08-cloudfront-prerender-hosting.md)
 
 ## Acceptance criteria
 

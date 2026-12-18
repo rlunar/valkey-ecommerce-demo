@@ -75,11 +75,15 @@ sequenceDiagram
   participant API as Flask API
   participant S3 as S3 site bucket
   participant CF as CloudFront
+  participant KVS as CloudFront KeyValueStore
   participant B as Browser
   CI->>API: GET /api/products, /categories, /vendors (DEFAULT_CURRENCY, each locale)
   CI->>CI: react-router build, prerender /p/slug, /c/..., sitemap.xml
   CI->>S3: upload static/ (1 year), then HTML (no-cache)
+  CI->>KVS: publish paths with uploaded HTML
   B->>CF: GET /p/blue-lamp
+  CF->>KVS: is /p/blue-lamp in the build?
+  KVS-->>CF: yes
   CF->>S3: /p/blue-lamp/index.html
   S3-->>B: HTML with name, images, USD price, JSON-LD
   B->>B: hydrate shell + product route chunk
@@ -110,6 +114,7 @@ flowchart LR
 |---------|-----------|
 | API down during the deploy build | Build fails; the previous prerendered site stays live (HTML is uploaded last, ADR 0018) |
 | Product created after the last build | SPA fallback renders it from `clientLoader`; it becomes crawlable at the next build (nightly) |
+| Route-index lookup fails | Recognized storefront pages use the SPA fallback. File requests and API behaviors bypass the index. |
 | Product archived after the last build | Its prerendered page still exists until the next build; the `clientLoader` gets `404` and renders "no longer available" with `noindex` and links to the category |
 | Stale price in prerendered HTML | Never used for a decision: the `clientLoader` price replaces it, cart and checkout always price on the server (feature 03) |
 | JavaScript fails to load | Prerendered pages still show the product, images and price; buttons that need the API are disabled until hydration |
@@ -137,7 +142,7 @@ flowchart LR
 4. Component tests for each `app/ui/` widget: `Carousel` (buttons scroll by one card, `aria-*`), `Menu` (popover opens and closes on Escape and outside click), `Modal` (`<dialog>` focus trap and return), `PriceRange` (two inputs never cross), `Reveal` (no animation under reduced motion).
 5. `Icon.test.tsx`: every icon name used in the codebase is in the map (the test greps `app/`).
 6. `ProductImage.test.tsx`: `srcset` has AVIF and WebP sources, `width`/`height` set, LCP image not lazy.
-7. CloudFront function unit test (`infra/test/`, Vitest added to `infra/`, plus a CDK assertions snapshot of the CSP): `/p/x` → `/p/x/index.html`; `/cart` → `/__spa-fallback.html`; `/static/a.js` unchanged; `/p/x/` and `/p/x/index.html` normalized.
+7. Test the CloudFront function against an index of built pages. A built `/p/x` or `/p/x/` serves `/p/x/index.html`. An unbuilt product, an unbuilt locale variant and `/cart` serve the SPA fallback. Direct file requests pass through, and a missing bundle returns `404`. Check the CSP and function association in the CDK template.
 8. Playwright e2e on Chromium, Firefox, WebKit: home → category → product → add to cart → cart (mock mode), currency switch keeps the cart; axe on every public route; vitals budgets on the product page.
 9. `size-limit` budgets of ADR 0019.
 
