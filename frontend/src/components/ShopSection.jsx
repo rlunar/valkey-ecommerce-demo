@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ReactSlider from 'react-slider'
-import { formatCount, formatPrice, useCatalog } from '../helper/catalog'
+import { formatCount, formatPrice, productUrl, useCatalog } from '../helper/catalog'
 import { useShop } from '../helper/shop'
 
 const PAGE_SIZE = 20
@@ -21,7 +21,7 @@ const ProductCard = ({ product }) => {
     const stock = shop.available(product.id)
     const inStock = stock > 0
     const inCart = shop.cart[product.id] ?? 0
-    const detailsUrl = `/product-details?id=${encodeURIComponent(product.id)}`
+    const detailsUrl = productUrl(product)
     return (
         <div className="product-card h-100 p-16 border border-gray-100 hover-border-main-600 rounded-16 position-relative transition-2">
             <Link to={detailsUrl} className="product-card__thumb flex-center rounded-8 bg-white position-relative">

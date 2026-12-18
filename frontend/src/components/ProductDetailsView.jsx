@@ -1,10 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { formatCount, formatPrice, useCatalog } from '../helper/catalog'
+import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { formatCount, formatPrice } from '../helper/catalog'
+import { formatMinorMoney } from '../helper/currency'
 import { FREE_DELIVERY_FROM, useShop } from '../helper/shop'
-
-// Product page for /product-details and /product-details-two, driven by ?id=<productId>.
-// Without an id it shows the most popular product, so template links still land somewhere useful.
 
 const Stars = ({ value, size = 'text-15' }) => (
     <div className="flex-align gap-4" aria-label={`${value.toFixed(1)} out of 5 stars`}>
@@ -30,42 +28,19 @@ const SpecRow = ({ label, value }) => (
     </li>
 )
 
-const ProductDetailsView = () => {
-    const { catalog, error } = useCatalog()
-    const [params] = useSearchParams()
-    const id = params.get('id')
+const ProductDetailsView = ({ detail }) => {
     const shop = useShop()
-
-    const data = useMemo(() => {
-        if (!catalog) return null
-        const product = id
-            ? catalog.products.find((p) => p.id === id)
-            : [...catalog.products].sort((a, b) => b.popularity - a.popularity)[0]
-        if (!product) return { product: null }
-        const byId = new Map(catalog.categories.map((c) => [c.id, c]))
-        const category = byId.get(product.categoryId)
-        const parent = category?.parentId ? byId.get(category.parentId) : null
-        const vendor = catalog.vendors.find((v) => v.id === product.vendorId)
-        return { product, category, parent, vendor }
-    }, [catalog, id])
-
     const [image, setImage] = useState(0)
     const [quantity, setQuantity] = useState(1)
     const [tab, setTab] = useState('description')
     const [notice, setNotice] = useState('')
-    useEffect(() => {
-        setImage(0)
-        setQuantity(1)
-        setNotice('')
-    }, [id])
-
-    if (error) {
-        return <section className="product-details py-80"><div className="container container-lg"><p className="text-danger-600">Could not load the catalog: {error.message}</p></div></section>
+    if (detail?.error) {
+        return <section className="product-details py-80"><div className="container container-lg"><p role="alert" className="text-danger-600">{detail.error.message}</p></div></section>
     }
-    if (!data) {
+    if (!detail) {
         return <section className="product-details py-80"><div className="container container-lg"><p>Loading product…</p></div></section>
     }
-    if (!data.product) {
+    if (!detail.product) {
         return (
             <section className="product-details py-80">
                 <div className="container container-lg text-center">
@@ -77,7 +52,7 @@ const ProductDetailsView = () => {
         )
     }
 
-    const { product, category, parent, vendor } = data
+    const { product, breadcrumbs, vendor, live, offline } = detail
     const images = product.images.map((img, i) => ({
         src: i === 0 && img.largeUrl ? img.largeUrl : img.url,
         thumb: img.url,
@@ -85,7 +60,9 @@ const ProductDetailsView = () => {
     }))
     const { amount, compareAt } = product.price
     const discount = compareAt ? Math.round((1 - amount / compareAt) * 100) : 0
-    const stock = shop.available(product.id)
+    const stock = live ? product.inventory.quantity : shop.available(product.id)
+    const shopEnabled = !live && !offline
+    const displayPrice = (value) => live ? formatMinorMoney(value, product.price.currency, detail.locale) : formatPrice(value)
     const inCart = shop.cart[product.id] ?? 0
     const canAdd = Math.max(0, stock - inCart)
     const wished = shop.inWishlist(product.id)
@@ -113,7 +90,7 @@ const ProductDetailsView = () => {
 
     const specs = [
         ['Brand', product.brand],
-        ['Category', [parent?.name, category?.name].filter(Boolean).join(' › ')],
+        ['Category', breadcrumbs.map((c) => c.name).join(' › ')],
         ...Object.entries(product.attributes).map(([k, v]) => [k[0].toUpperCase() + k.slice(1), v]),
         ['SKU', product.sku],
         ['Ships from', product.inventory.warehouse],
@@ -156,7 +133,7 @@ const ProductDetailsView = () => {
                             </div>
                             <div className="col-xl-6">
                                 <div className="product-details__content">
-                                    <h5 className="mb-12">{product.name}</h5>
+                                    <h1 className="h5 mb-12">{product.name}</h1>
                                     <div className="flex-align flex-wrap gap-12">
                                         <div className="flex-align gap-12 flex-wrap">
                                             <Stars value={product.ratings.average} />
@@ -176,9 +153,9 @@ const ProductDetailsView = () => {
                                     <p className="text-gray-700">{product.shortDescription}</p>
                                     <div className="mt-32 flex-align flex-wrap gap-32">
                                         <div className="flex-align gap-8">
-                                            <h4 className="mb-0">{formatPrice(amount)}</h4>
+                                            <h4 className="mb-0">{displayPrice(amount)}</h4>
                                             {compareAt && (
-                                                <span className="text-md text-gray-500 text-decoration-line-through">{formatPrice(compareAt)}</span>
+                                                <span className="text-md text-gray-500 text-decoration-line-through">{displayPrice(compareAt)}</span>
                                             )}
                                             {discount > 0 && (
                                                 <span className="product-card__badge bg-danger-600 px-8 py-4 text-sm text-white rounded-4">
@@ -195,7 +172,7 @@ const ProductDetailsView = () => {
                                                 <i className={stock ? 'ph-fill ph-package' : 'ph-fill ph-prohibit'} />
                                             </span>
                                             <h6 className="text-md mb-0 fw-bold text-gray-900">
-                                                {!stock ? 'Out of stock' : lowStock ? `Only ${stock} left` : 'In stock'}
+                                                {stock == null ? 'Stock unavailable' : !stock ? 'Out of stock' : lowStock ? `Only ${stock} left` : 'In stock'}
                                             </h6>
                                         </div>
                                         {lowStock && (
@@ -203,15 +180,15 @@ const ProductDetailsView = () => {
                                                 <div className="progress-bar bg-main-two-600 rounded-pill" style={{ width: `${(stock / 20) * 100}%` }} />
                                             </div>
                                         )}
-                                        {inCart > 0 && (
+                                        {shopEnabled && inCart > 0 && (
                                             <span className="text-sm text-gray-700 mt-8 d-block">
                                                 {inCart} already in your <Link to="/cart" className="text-decoration-underline">cart</Link>.
                                             </span>
                                         )}
                                     </div>
-                                    <span className="text-gray-900 d-block mb-8">Quantity:</span>
+                                    {shopEnabled && <span className="text-gray-900 d-block mb-8">Quantity:</span>}
                                     <div className="flex-between gap-16 flex-wrap">
-                                        <div className="flex-align flex-wrap gap-16">
+                                        {shopEnabled && <div className="flex-align flex-wrap gap-16">
                                             <div className="border border-gray-100 rounded-pill py-9 px-16 flex-align">
                                                 <button
                                                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -246,9 +223,9 @@ const ProductDetailsView = () => {
                                                 <i className="ph ph-shopping-cart" />
                                                 {stock ? (canAdd ? 'Add To Cart' : 'All stock is in your cart') : 'Out of stock'}
                                             </button>
-                                        </div>
+                                        </div>}
                                         <div className="flex-align gap-12">
-                                            <button
+                                            {shopEnabled && <button
                                                 type="button"
                                                 onClick={() => shop.toggleWishlist(product.id)}
                                                 aria-pressed={wished}
@@ -256,7 +233,7 @@ const ProductDetailsView = () => {
                                                 className="w-52 h-52 bg-main-50 text-main-600 text-xl hover-bg-main-600 hover-text-white flex-center rounded-circle border-0"
                                             >
                                                 <i className={wished ? 'ph-fill ph-heart' : 'ph ph-heart'} />
-                                            </button>
+                                            </button>}
                                             <button
                                                 type="button"
                                                 onClick={share}
@@ -272,39 +249,39 @@ const ProductDetailsView = () => {
                                         {notice.startsWith('Added') && <Link to="/cart" className="text-decoration-underline">View cart</Link>}
                                     </p>
                                     <span className="mt-32 pt-32 text-gray-700 border-top border-gray-100 d-block" />
-                                    <div className="flex-between gap-16 p-12 border border-main-two-600 border-dashed rounded-8 mb-16">
+                                    {shopEnabled && <div className="flex-between gap-16 p-12 border border-main-two-600 border-dashed rounded-8 mb-16">
                                         <span className="text-gray-900 fw-medium text-xs">
                                             Use code VALKEY10 for 10% off orders over {formatPrice(999)}
                                         </span>
                                         <Link to="/cart" className="text-xs fw-semibold text-main-two-600 text-decoration-underline hover-text-main-two-700">
                                             Go to cart
                                         </Link>
-                                    </div>
+                                    </div>}
                                 </div>
                             </div>
                         </div>
                     </div>
                     <div className="col-lg-3">
                         <div className="product-details__sidebar border border-gray-100 rounded-16 overflow-hidden">
-                            <div className="p-24">
+                            {vendor && <div className="p-24">
                                 <div className="flex-between bg-main-600 rounded-pill p-8 gap-8">
                                     <div className="flex-align gap-8">
-                                        {vendor?.logo
+                                        {vendor.logo
                                             ? <img src={vendor.logo} alt="" className="w-44 h-44 rounded-circle" />
                                             : <span className="w-44 h-44 bg-white rounded-circle flex-center text-2xl"><i className="ph ph-storefront" /></span>}
-                                        <span className="text-white text-sm">by {vendor?.name ?? 'ValkeyMarket'}</span>
+                                        <span className="text-white text-sm">by {vendor.name}</span>
                                     </div>
                                     <Link to="/vendor-details" className="btn btn-white rounded-pill text-xs px-12 py-8 flex-shrink-0">
                                         View store
                                     </Link>
                                 </div>
-                            </div>
+                            </div>}
                             {[
                                 ['ph-fill ph-truck', 'Fast delivery', `Next-day delivery in ValkeyLand. Free on orders over ${formatPrice(FREE_DELIVERY_FROM)}.`],
                                 ['ph-fill ph-arrow-u-up-left', 'Easy 7-day returns', 'Return it unused within 7 days.'],
-                                ['ph-fill ph-check-circle', 'Pickup', `Collect from ${product.inventory.warehouse}, usually ready in 24 hours.`],
+                                product.inventory.warehouse && ['ph-fill ph-check-circle', 'Pickup', `Collect from ${product.inventory.warehouse}, usually ready in 24 hours.`],
                                 ['ph-fill ph-credit-card', 'Payment', 'UPI, cards, net banking or cash on delivery.'],
-                            ].map(([icon, title, text]) => (
+                            ].filter(Boolean).map(([icon, title, text]) => (
                                 <div key={title} className="p-24 bg-color-one d-flex align-items-start gap-24 border-bottom border-gray-100">
                                     <span className="w-44 h-44 bg-white text-main-600 rounded-circle flex-center text-2xl flex-shrink-0">
                                         <i className={icon} />
@@ -336,9 +313,9 @@ const ProductDetailsView = () => {
                                     </li>
                                 ))}
                             </ul>
-                            <span className="text-sm text-gray-500 px-16">
+                            {!live && <span className="text-sm text-gray-500 px-16">
                                 Data: Amazon Berkeley Objects (Amazon.com, CC BY 4.0)
-                            </span>
+                            </span>}
                         </div>
                         <div className="product-dContent__box">
                             {tab === 'description' && (

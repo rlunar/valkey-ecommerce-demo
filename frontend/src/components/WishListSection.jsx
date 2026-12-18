@@ -1,9 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { formatPrice, useCatalog } from '../helper/catalog'
+import { formatPrice, productUrl, useCatalog } from '../helper/catalog'
 import { useShop } from '../helper/shop'
-
-const productUrl = (id) => `/product-details?id=${encodeURIComponent(id)}`
 
 const WishListSection = () => {
   const { catalog } = useCatalog()
@@ -65,12 +63,12 @@ const WishListSection = () => {
                           </td>
                           <td className='px-40 py-32 border-end border-neutral-100'>
                             <div className='table-product d-flex align-items-center gap-24'>
-                              <Link to={productUrl(p.id)} className='table-product__thumb border border-gray-100 rounded-8 flex-center bg-white'>
+                              <Link to={productUrl(p)} className='table-product__thumb border border-gray-100 rounded-8 flex-center bg-white'>
                                 <img src={p.images[0]?.url} alt={p.name} />
                               </Link>
                               <div className='table-product__content text-start' style={{ maxWidth: 320 }}>
                                 <h6 className='title text-lg fw-semibold mb-8'>
-                                  <Link to={productUrl(p.id)} className='link text-line-2'>{p.name}</Link>
+                                  <Link to={productUrl(p)} className='link text-line-2'>{p.name}</Link>
                                 </h6>
                                 <div className='flex-align gap-16 mb-8'>
                                   <div className='flex-align gap-6'>

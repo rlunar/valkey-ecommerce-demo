@@ -37,6 +37,8 @@ function App() {
         <Route exact path='/index-two' element={<HomePageTwo />} />
         <Route exact path='/index-three' element={<HomePageThree />} />
         <Route exact path='/shop' element={<ShopPage />} />
+        <Route path='/p/:slug' element={<ProductDetailsPageOne />} />
+        <Route path='/es/p/:slug' element={<ProductDetailsPageOne locale="es" />} />
         <Route
           exact
           path='/product-details'

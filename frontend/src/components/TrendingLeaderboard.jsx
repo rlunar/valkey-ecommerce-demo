@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatPrice, useCatalog } from '../helper/catalog'
+import { formatPrice, productUrl, useCatalog } from '../helper/catalog'
 import { WEIGHTS, WINDOWS, bucketOf, commands, createBoard, record, seed, top } from '../helper/leaderboard'
 
 const EVENT_LABEL = { view: 'View', add_to_cart: 'Add to cart', purchase: 'Purchase' };
@@ -128,7 +128,7 @@ const TrendingLeaderboard = () => {
                                             </span>
                                             <img src={img?.url} alt="" className="w-48 h-48 rounded-8 object-fit-contain bg-white border border-gray-100" />
                                             <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                                                <Link to={`/product-details?id=${encodeURIComponent(p.id)}`} className="text-heading text-sm fw-medium text-line-1">
+                                                <Link to={productUrl(p)} className="text-heading text-sm fw-medium text-line-1">
                                                     {p.name}
                                                 </Link>
                                                 <div className="progress h-4 mt-4" role="presentation">

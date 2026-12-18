@@ -1,26 +1,13 @@
 import React from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { useCatalog } from '../helper/catalog'
+import { Link } from 'react-router-dom'
 
 // Breadcrumb for the product page: Home › Shop › Category › Subcategory › Product.
-const BreadcrumbTwo = ({ title = 'Product Details' }) => {
-    const { catalog } = useCatalog()
-    const [params] = useSearchParams()
-    const id = params.get('id')
-    let trail = []
-    let current = title
-    if (catalog) {
-        const product = id
-            ? catalog.products.find((p) => p.id === id)
-            : [...catalog.products].sort((a, b) => b.popularity - a.popularity)[0]
-        if (product) {
-            const byId = new Map(catalog.categories.map((c) => [c.id, c]))
-            const sub = byId.get(product.categoryId)
-            const top = sub?.parentId ? byId.get(sub.parentId) : null
-            trail = [top, sub].filter(Boolean).map((c) => ({ name: c.name, url: `/shop?category=${c.slug}` }))
-            current = product.name.length > 48 ? `${product.name.slice(0, 46).replace(/\s+\S*$/, '')}…` : product.name
-        }
-    }
+const BreadcrumbTwo = ({ title = 'Product Details', product, breadcrumbs = [] }) => {
+    const trail = breadcrumbs.map(({ name, slug, path }) => ({
+        name, url: `/shop?category=${encodeURIComponent(slug ?? path.split('/').filter(Boolean).pop())}`,
+    }))
+    const name = product?.name ?? title
+    const current = name.length > 48 ? `${name.slice(0, 46).replace(/\s+\S*$/, '')}…` : name
     const crumbs = [{ name: 'Shop', url: '/shop' }, ...trail]
     return (
         <div className="breadcrumb py-26 bg-color-one">

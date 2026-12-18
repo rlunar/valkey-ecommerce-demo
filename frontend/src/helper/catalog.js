@@ -42,6 +42,10 @@ export function useCatalog() {
 
 export const formatPrice = (amount) => formatMoney(amount);
 
+export const productUrl = ({ slug, id }, localePrefix = '') => slug
+  ? `${localePrefix}/p/${encodeURIComponent(slug)}`
+  : `/product-details?id=${encodeURIComponent(id)}`;
+
 export const formatCount = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n));
 
 // ---------------------------------------------------------------- products for page sections
@@ -70,11 +74,11 @@ const shortName = (name) => {
   return cut.length > 52 ? `${cut.slice(0, 50).replace(/\s+\S*$/, '')}…` : cut;
 };
 
-function toCard(p, vendors) {
+function toCard(p, vendors, localePrefix) {
   const image = p.images.find((i) => i.isPrimary) ?? p.images[0];
   return {
     id: p.id,
-    url: `/product-details?id=${encodeURIComponent(p.id)}`,
+    url: productUrl(p, localePrefix),
     img: image?.url ?? BLANK_IMAGE,
     name: p.name,
     shortName: shortName(p.name),
@@ -88,18 +92,19 @@ function toCard(p, vendors) {
   };
 }
 
-export function pickProducts(catalog, section, count, { relatedTo } = {}) {
+export function pickProducts(catalog, section, count, { relatedTo, localePrefix } = {}) {
   const topSlug = new Map();
   const bySlug = new Map(catalog.categories.map((c) => [c.id, c]));
   for (const c of catalog.categories) topSlug.set(c.id, c.parentId ? bySlug.get(c.parentId).slug : c.slug);
   const vendors = new Map(catalog.vendors.map((v) => [v.id, v]));
-  const related = relatedTo && catalog.products.find((p) => p.id === relatedTo);
+  const related = typeof relatedTo === 'string' ? catalog.products.find((p) => p.id === relatedTo) : relatedTo;
   if (related) {
     // Same top-level category first (most popular), then the rest of the catalog.
     const top = topSlug.get(related.categoryId);
-    const others = catalog.products.filter((p) => p.id !== related.id).sort(byPopularity);
+    const others = catalog.products.filter((p) => p.id !== related.id && (p.status ?? 'active') === 'active').sort(byPopularity);
+    if (!others.length) return [];
     const pool = [...others.filter((p) => topSlug.get(p.categoryId) === top), ...others.filter((p) => topSlug.get(p.categoryId) !== top)];
-    return Array.from({ length: count }, (_, i) => toCard(pool[i % pool.length], vendors));
+    return Array.from({ length: count }, (_, i) => toCard(pool[i % pool.length], vendors, localePrefix));
   }
   const theme = THEMES.find(([re]) => re.test(section));
   let pool = theme ? theme[1](catalog.products, topSlug) : catalog.products.slice().sort(byPopularity);
@@ -110,13 +115,13 @@ export function pickProducts(catalog, section, count, { relatedTo } = {}) {
 }
 
 // Products for a template section. Returns placeholders until the catalog has loaded.
-// Options: relatedTo (a product id) returns products from the same category first.
-export function useCatalogProducts(section, count, { relatedTo } = {}) {
+// relatedTo can be a live product that is absent from the bundled catalog.
+export function useCatalogProducts(section, count, { relatedTo, localePrefix } = {}) {
   const { catalog } = useCatalog();
-  return useMemo(
-    () => (catalog ? pickProducts(catalog, section, count, { relatedTo }) : Array.from({ length: count }, () => PLACEHOLDER)),
-    [catalog, section, count, relatedTo],
-  );
+  return useMemo(() => {
+    if (catalog) return pickProducts(catalog, section, count, { relatedTo, localePrefix });
+    return relatedTo ? [] : Array.from({ length: count }, () => PLACEHOLDER);
+  }, [catalog, section, count, relatedTo, localePrefix]);
 }
 
 // Top-level categories for category sliders: name, link, product count, a product image and
@@ -203,7 +208,7 @@ export function useBannerProducts(section, count, options) {
   const { catalog } = useCatalog();
   const key = JSON.stringify(options ?? {});
   return useMemo(
-    () => (catalog
+    () => (catalog?.products.length
       ? pickBanners(catalog, section, count, options)
       : Array.from({ length: count }, () => ({ ...PLACEHOLDER, shortName: '', category: '', categoryUrl: '/shop', discount: 0, discountLabel: '' }))),
     // eslint-disable-next-line react-hooks/exhaustive-deps

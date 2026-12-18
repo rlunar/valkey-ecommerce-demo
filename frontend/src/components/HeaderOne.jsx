@@ -476,7 +476,7 @@ const HeaderOne = () => {
                       onClick={() => handleLanguageChange("English")}
                     >
                       <img
-                        src='assets/images/thumbs/flag1.png'
+                        src='/assets/images/thumbs/flag1.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
@@ -490,7 +490,7 @@ const HeaderOne = () => {
                       onClick={() => handleLanguageChange("Japan")}
                     >
                       <img
-                        src='assets/images/thumbs/flag2.png'
+                        src='/assets/images/thumbs/flag2.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
@@ -504,7 +504,7 @@ const HeaderOne = () => {
                       onClick={() => handleLanguageChange("French")}
                     >
                       <img
-                        src='assets/images/thumbs/flag3.png'
+                        src='/assets/images/thumbs/flag3.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
@@ -518,7 +518,7 @@ const HeaderOne = () => {
                       onClick={() => handleLanguageChange("Germany")}
                     >
                       <img
-                        src='assets/images/thumbs/flag4.png'
+                        src='/assets/images/thumbs/flag4.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
@@ -532,7 +532,7 @@ const HeaderOne = () => {
                       onClick={() => handleLanguageChange("Bangladesh")}
                     >
                       <img
-                        src='assets/images/thumbs/flag6.png'
+                        src='/assets/images/thumbs/flag6.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
@@ -546,7 +546,7 @@ const HeaderOne = () => {
                       onClick={() => handleLanguageChange("South Korea")}
                     >
                       <img
-                        src='assets/images/thumbs/flag5.png'
+                        src='/assets/images/thumbs/flag5.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
@@ -568,7 +568,7 @@ const HeaderOne = () => {
                       onClick={() => handleCurrencyChange("USD")}
                     >
                       <img
-                        src='assets/images/thumbs/flag1.png'
+                        src='/assets/images/thumbs/flag1.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
@@ -582,7 +582,7 @@ const HeaderOne = () => {
                       onClick={() => handleCurrencyChange("JPY")}
                     >
                       <img
-                        src='assets/images/thumbs/flag2.png'
+                        src='/assets/images/thumbs/flag2.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
@@ -596,7 +596,7 @@ const HeaderOne = () => {
                       onClick={() => handleCurrencyChange("MXN")}
                     >
                       <img
-                        src='assets/images/thumbs/flag3.png'
+                        src='/assets/images/thumbs/flag3.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
@@ -610,7 +610,7 @@ const HeaderOne = () => {
                       onClick={() => handleCurrencyChange("EUR")}
                     >
                       <img
-                        src='assets/images/thumbs/flag4.png'
+                        src='/assets/images/thumbs/flag4.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
@@ -624,7 +624,7 @@ const HeaderOne = () => {
                       onClick={() => handleCurrencyChange("INR")}
                     >
                       <img
-                        src='assets/images/thumbs/flag6.png'
+                        src='/assets/images/thumbs/flag6.png'
                         alt=''
                         className='w-16 h-12 rounded-4 border border-gray-100'
                       />
