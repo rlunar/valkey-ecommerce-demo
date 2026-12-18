@@ -1,5 +1,5 @@
 ---
-title: "[Global] Launch configuration: EUR, USD, MXN, INR, JPY; English and Spanish; machine-translated Spanish content"
+title: "[Global] Five storefront languages, paired currencies and translated catalog content"
 labels: [backend, feature:global-commerce, i18n, tdd]
 milestone: "M3 Search and discovery"
 depends_on: ["17-global-commerce/01-reference-data-and-config", "17-global-commerce/02-money-and-fx", "02-catalog/04-product-writes", "06-full-text-search/07-language-indexes"]
@@ -9,15 +9,15 @@ due: 2027-04-08
 ---
 ## Context
 
-[ADR 0016, "Launch configuration"](../../design/adr/0016-global-commerce.md). Launch currencies EUR, USD, MXN, INR, JPY. Launch countries IN, DE, FR, JP, MX. Languages: English (primary) and Spanish. Everything except the Spanish content is data already in `reference-data.sql` and `.env`; this issue adds the Spanish content pipeline and checks the whole configuration end to end.
+Serve prices for the five storefront pairs and support catalog translations for Spanish, Portuguese, German and Simplified Chinese. English is the source language. The checkout address determines which shipping and tax rules apply. [Storefront configuration](../../design/adr/0016-global-commerce.md#storefront-languages-and-currencies)
 
 ## Tests to write first (red)
 
-- [ ] `test_launch_reference_data`: `reference-data.sql` gives exactly the enabled currencies `EUR, INR, JPY, MXN, USD` and the enabled countries `DE, FR, IN, JP, MX`; every enabled country has a `tax_rates` row (region `''`) and a `shipping_rates` row; every enabled country's default currency is enabled; every enabled currency has an `fx_rates` row.
-- [ ] `test_fx_sync_covers_launch_currencies`: the ECB parser returns a rate for each of the five currencies (MXN is in the feed; a currency missing from the feed fails the sync with a clear message).
-- [ ] `test_locale_resolution_launch`: `Accept-Language: es-MX,es;q=0.9` gives `es`; `de-DE` gives `en` (German is not enabled); `?locale=es` wins over the header.
+- [ ] `test_launch_reference_data` checks a fresh quote for USD, MXN, BRL, EUR and CNY and an INR rate for converting the seed catalog. Each enabled shipping country (DE, FR, IN, JP and MX) has a country-level tax row, a shipping rate and an enabled settlement currency.
+- [ ] `test_fx_sync_covers_launch_currencies` loads the catalog and storefront rates through the FX adapter, including the EUR pivot. A missing required rate is reported by currency code.
+- [ ] `test_locale_resolution_launch` maps en-US, es-MX, pt-BR, de-DE and zh-CN to en, es, pt, de and zh. An unsupported language resolves to English, and an explicit supported locale takes precedence over the browser header.
 - [ ] `test_mx_checkout_totals`: an order shipped to MX in MXN uses IVA 16% inclusive (`tax_amount = (base*1600 + 5800)//11600`), and the order satisfies the `orders` CHECK.
-- [ ] `test_machine_translation_job`: with a scripted `FakeLLM`, `jobs:translate` writes a `product_translations` row (`locale = 'es'`, `machine_translated = true`) and a `category_translations` row; a second run changes nothing (idempotent on `(product_id, locale)` unless the English text changed).
+- [ ] Run `test_machine_translation_job` for each target language using a scripted `FakeLLM`. Verify the product and category translation rows carry the requested locale and `machine_translated = true`. Repeating the job with the same English text is idempotent per item and locale.
 - [ ] `test_translation_output_is_validated`: output that is empty, longer than 4x the input, or contains markup or a prompt-injection marker is rejected and the product keeps no `es` row (the API falls back to English).
 - [ ] `test_reviewed_translation_is_not_overwritten`: a row with `machine_translated = false` is never replaced by the job.
 - [ ] `test_spanish_search_launch`: after seeding, `idx:products_es` finds a product by its Spanish name, with and without accents (`camara` and `cámara`).
@@ -26,17 +26,17 @@ due: 2027-04-08
 ## Implementation (green)
 
 - [ ] `clients/llm.py`: OpenAI-compatible chat client (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, timeouts); feature 14 reuses it.
-- [ ] `jobs:translate` handler: prompt that treats product text as data, asks for JSON `{name, shortDescription, description, features[]}`, validates with Pydantic, writes through the catalog write service (outbox event, so the projector builds `product_i18n` and the Spanish search document).
-- [ ] `flask translate backfill --locale es [--limit N]` enqueues jobs for products and categories without an `es` row.
+- [ ] `jobs:translate` handler: prompt that treats product text as data, asks for JSON `{name, shortDescription, description, features[]}`, validates with Pydantic, writes through the catalog write service (outbox event, so the projector builds `product_i18n` and any configured language search document).
+- [ ] Run `flask translate backfill --locale <language> [--limit N]` for each of `es`, `pt`, `de` and `zh`. Each job fills missing product and category translations for its language and preserves reviewed rows.
 - [ ] Admin endpoint `POST /api/admin/translations/<productId>/<locale>/approve` sets `machine_translated = false`.
-- [ ] `.env.example`: `ENABLED_LOCALES=en,es`, `SEARCH_LANGUAGES=en,es`, `DEFAULT_LOCALE=en`, `DEFAULT_CURRENCY=USD`, `REPORTING_CURRENCY=EUR`.
+- [ ] `.env.example`: `ENABLED_LOCALES=en,es,pt,de,zh`, `SEARCH_LANGUAGES=en,es`, `DEFAULT_LOCALE=en`, `DEFAULT_CURRENCY=USD`, `REPORTING_CURRENCY=EUR`.
 
 ## Acceptance criteria
 
-- [ ] A fresh dev stack serves the seed catalog in English and Spanish, prices in all five currencies, and checkout for IN, DE, FR, JP and MX.
-- [ ] 408 products and 48 categories have a Spanish row, each marked machine translated, and the review state is visible to an admin.
-- [ ] A product with no Spanish row is shown in English, never blank.
+- [ ] A fresh dev stack serves all five storefront languages and can quote their paired currencies. Catalog base and shipping currencies do not add choices to the storefront.
+- [ ] The backfill covers the 408 seed products and 48 categories for each of the four target languages. Record machine-generated rows as awaiting review.
+- [ ] A missing catalog translation falls back to English while the interface and price retain the selected storefront pair.
 
 ## Out of scope
 
-Human review of the translations (a content task); more languages (add the locale, the index and a translation run); dialect variants (`es-ES` versus `es-MX`).
+Human review of translations, additional storefront pairs and changes to shipping coverage.

@@ -22,7 +22,7 @@ CREATE TABLE currencies (
   code        char(3) PRIMARY KEY CHECK (code ~ '^[A-Z]{3}$'),
   exponent    smallint NOT NULL CHECK (exponent BETWEEN 0 AND 4),   -- ISO 4217 minor units: JPY 0, USD 2, KWD 3
   name        text NOT NULL,
-  enabled     boolean NOT NULL DEFAULT false,                       -- shown to shoppers, usable in carts
+  enabled     boolean NOT NULL DEFAULT false,                       -- available for API quotes and carts; storefront pairs are defined in ADR 0016
   created_at  timestamptz NOT NULL DEFAULT now(),
   updated_at  timestamptz NOT NULL DEFAULT now(),
   version     bigint NOT NULL DEFAULT 1

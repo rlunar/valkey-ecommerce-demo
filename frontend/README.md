@@ -2,6 +2,8 @@
 
 React 18 storefront built with Vite.
 
+The approved frontend design pairs English/USD, Spanish/MXN, Portuguese/BRL, German/EUR and Simplified Chinese/RMB. It uses CNY for renminbi in APIs and product offers. The build instructions below describe the current storefront. [Design and regional URL mapping](../docs/design/adr/0016-global-commerce.md#storefront-languages-and-currencies)
+
 ```bash
 npm install
 npm start        # dev server on http://localhost:3000

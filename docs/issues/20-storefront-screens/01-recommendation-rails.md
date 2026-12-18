@@ -28,7 +28,7 @@ due: 2027-09-17
 
 - [ ] `src/api/adapters/{mock,api}/recs.js`; `src/components/recs/RecommendationRail.jsx` reusing the existing product card.
 - [ ] Home pages: replace the fixed slices in `RecommendedOne.jsx` and `RecentlyViewedOne.jsx`; add "Trending for you" under `TrendingLeaderboard`. Product page: "Similar products" in `ProductDetailsView.jsx`.
-- [ ] Strings in `src/i18n/en.json` and `es.json`.
+- [ ] Strings in the five storefront translation bundles.
 
 ## Acceptance criteria
 

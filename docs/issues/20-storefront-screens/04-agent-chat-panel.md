@@ -30,7 +30,7 @@ due: 2027-09-17
 ## Implementation (green)
 
 - [ ] `src/api/adapters/{mock,api}/agent.js`; `src/components/agent/{AgentButton,AgentPanel,AgentTurn,AgentProductCard}.jsx`; "Add to cart" through the cart adapter (19/03).
-- [ ] Strings in `en.json` and `es.json`; the panel sends no locale or currency of its own (the client's viewer headers do).
+- [ ] Strings in the five storefront translation bundles; the panel sends no locale or currency of its own (the client's viewer headers do).
 
 ## Acceptance criteria
 

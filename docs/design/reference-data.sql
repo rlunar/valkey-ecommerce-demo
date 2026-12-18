@@ -1,9 +1,9 @@
 -- Demo reference data for the global commerce model (ADR 0016). Apply after schema.sql.
 --
--- LAUNCH CONFIGURATION (ADR 0016): currencies EUR, USD, MXN, INR, JPY; countries IN, DE, FR, JP, MX; locales en (primary) and es.
+-- Storefront: en/USD, es/MXN, pt/BRL, de/EUR, zh/CNY (RMB). INR and JPY also serve catalog and destination pricing.
 -- ILLUSTRATIVE VALUES. Tax rates, shipping fees and the enabled countries are demo settings, not tax advice:
--- an operator must verify every rate for the countries they sell to. FX rates are the ECB reference rates
--- of 2026-12-02 (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml); the pivot currency is EUR.
+-- an operator must verify every rate for the countries they sell to. Rows marked ecb use the reference feed
+-- of 2026-12-02 (https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml). Rows marked seed are illustrative. The pivot currency is EUR.
 -- The `fx-sync` CronJob replaces them in production.
 SET search_path = shop;
 
@@ -11,6 +11,8 @@ INSERT INTO currencies (code, exponent, name, enabled) VALUES
   ('EUR', 2, 'Euro',                  true),
   ('USD', 2, 'US dollar',             true),
   ('MXN', 2, 'Mexican peso',          true),
+  ('BRL', 2, 'Brazilian real',        true),
+  ('CNY', 2, 'Chinese yuan',          true),
   ('INR', 2, 'Indian rupee',          true),
   ('JPY', 0, 'Japanese yen',          true),
   ('GBP', 2, 'Pound sterling',        false),
@@ -24,6 +26,8 @@ INSERT INTO currencies (code, exponent, name, enabled) VALUES
 
 INSERT INTO fx_rates (currency, per_pivot, as_of, source) VALUES
   ('EUR', 1,          '2026-12-02T00:00:00Z', 'ecb'),
+  ('BRL', 6.00,       '2026-12-02T00:00:00Z', 'seed'),
+  ('CNY', 7.60,       '2026-12-02T00:00:00Z', 'seed'),
   ('USD', 1.0856,     '2026-12-02T00:00:00Z', 'ecb'),
   ('GBP', 0.83385,    '2026-12-02T00:00:00Z', 'ecb'),
   ('INR', 100.9490,   '2026-12-02T00:00:00Z', 'ecb'),

@@ -42,7 +42,7 @@ No PostgreSQL or Valkey changes. Build-time inputs:
 
 - Mock mode: `public/data/catalog/{products,categories,vendors,brands}.json` (committed).
 - In API mode, discover product routes with `GET /api/products/slugs?limit=100`, vendor routes with `GET /api/vendors?limit=100`, and category paths with `GET /api/categories`. Follow each list's own `nextCursor` until it is `null`. This includes active vendors with zero products.
-- Use the stored slugs verbatim in every locale. Product and vendor route loaders fetch public detail by slug. The build requests each page in its locale and `DEFAULT_CURRENCY` without a session. A direct browser visit uses the slug in the URL, including when the product was published after the build. [Catalog API](02-catalog.md#4-api)
+- Use the stored slugs verbatim in every locale. Product and vendor loaders request detail by slug in the language and currency of the public URL, including products published after the build. The build uses the same pair without a session. Product HTML, its JSON-LD offer and the first browser render share one quote. [Storefront pairs](../adr/0016-global-commerce.md#storefront-languages-and-currencies) · [Catalog API](02-catalog.md#4-api)
 - `app/api/schema.d.ts`, generated from the backend's `openapi.json` (ADR 0020).
 
 ## 4. API
@@ -79,7 +79,7 @@ sequenceDiagram
   participant KVS as CloudFront KeyValueStore
   participant B as Browser
   CI->>API: Page through /api/products/slugs and /api/vendors, get /api/categories
-  CI->>API: Fetch page detail in DEFAULT_CURRENCY for each locale
+  CI->>API: Fetch page detail in the currency paired with each route language
   CI->>CI: react-router build, prerender /p/slug, /c/..., sitemap.xml
   CI->>S3: upload static/ (1 year), then HTML (no-cache)
   CI->>KVS: publish paths with uploaded HTML
@@ -90,7 +90,7 @@ sequenceDiagram
   S3-->>B: HTML with name, images, USD price, JSON-LD
   B->>B: hydrate shell + product route chunk
   B->>API: clientLoader: viewer price and stock (feature 19 adapter)
-  API-->>B: price in EUR, stock 7
+  API-->>B: refreshed USD price, stock 7
   B->>CF: GET /cart (client navigation, no HTML request)
 ```
 
@@ -163,5 +163,5 @@ flowchart LR
 
 ## 11. Open questions
 
-1. **Prerender in every enabled locale or only the default?** The design prerenders each locale in `ENABLED_LOCALES` (`en`, `es` at launch: 2 × about 470 pages). Measure the build time in issue 03; if it passes 5 minutes, prerender non-default locales only for products with a translation.
+1. **How long does a five-language build take?** Measure in issue 03 using all five storefront languages. The 408-product seed produces 2,040 product URLs before categories, vendors and other public pages.
 2. **`POST /api/events/vitals`** needs an owner issue in feature 08 before field metrics go live (section 4).

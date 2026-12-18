@@ -14,7 +14,7 @@ due: 2027-02-11
 ## Tests to write first (red)
 
 - [ ] `routes.test.ts`: `/product-details?id=<id>` redirects to `/p/<slug>`, `/vendor-details?id=` to `/vendors/<slug>`, `/blog-details` to `/blog/<slug>` (table in the feature doc section 4).
-- [ ] `prerender.test.ts` (runs on `build/client`): every product in `public/data/catalog/products.json` has `p/<slug>/index.html` whose `<h1>` is the product name, whose `<link rel=canonical>` is absolute, whose `hreflang` links cover `ENABLED_LOCALES`, and whose JSON-LD parses as a schema.org `Product` with an `Offer` in `USD`; same for categories and vendors.
+- [ ] `prerender.test.ts` (runs on `build/client`): every product in `public/data/catalog/products.json` has `p/<slug>/index.html` whose `<h1>` is the product name, whose `<link rel=canonical>` is absolute, whose `hreflang` links cover `ENABLED_LOCALES`, and whose JSON-LD parses as a schema.org `Product` with an `Offer` whose ISO currency and amount match the visible quote for that route; same for categories and vendors.
 - [x] Emit product detail HTML at every product sitemap path in the current Vite build. Verify the final API page, localized detail, the API's returned currency, and failure of a detail request. A local mock build rendered 816 pages in 0.4 s (1.65 s total). A build using local Flask and Valkey produced 818 pages in 3.2 s. [Prerender tests](../../../frontend/seo/product-prerender.test.jsx)
 - [ ] `test_sitemap_lists_every_prerendered_url`: `sitemap.xml` has exactly the prerendered public URLs, each with `<lastmod>`; `robots.txt` disallows `/staff`, `/account`, `/checkout`, `/cart` and points to the sitemap.
 - [x] Verify product sitemap URLs in every enabled locale across cursor pages, including a trailing-hyphen slug on the final page. Fail the build on an unsuccessful or malformed page. [Product sitemap tests](../../../frontend/seo/product-sitemap.test.js)
@@ -22,17 +22,17 @@ due: 2027-02-11
 - [x] Verify a product name containing a closing script tag remains text in the HTML, JSON-LD and browser snapshot. [Prerender tests](../../../frontend/seo/product-prerender.test.jsx)
 - [ ] `test_personal_routes_are_noindex`: `/cart`, `/checkout`, `/account`, `/orders` render `<meta name=robots content=noindex>` and are not prerendered.
 - [ ] With `/` prerendered, verify a direct request to `/` serves the generated home page from `index.html` and reloading `/cart` serves the root `HydrateFallback` from `__spa-fallback.html`.
-- [ ] `ProductPrice.test.tsx`: the prerendered USD price is replaced by the `clientLoader` price without changing the element's box size (reserved width).
+- [ ] `ProductPrice.test.tsx`: the prerendered price in each route’s currency is refreshed by the `clientLoader` price without changing the element's box size (reserved width).
 
 ## Implementation (green)
 
 - [ ] Slugs: `slug` from `products.json` / categories / vendors; category paths from the category tree.
-- [ ] In `react-router.config.ts`, discover routes from the committed JSON in mock mode. In API mode, follow `GET /api/products/slugs` and `GET /api/vendors` through their final cursors, and read the category tree from `GET /api/categories`. Fetch public page detail by slug in its locale and `DEFAULT_CURRENCY` from the same source. M1 uses fixtures for the API contract. [Catalog API](../../design/features/02-catalog.md#4-api)
+- [ ] In `react-router.config.ts`, discover routes from the committed JSON in mock mode. In API mode, follow `GET /api/products/slugs` and `GET /api/vendors` through their final cursors, and read the category tree from `GET /api/categories`. Fetch public page detail by slug in the language and paired currency of its route from the same source. M1 uses fixtures for the API contract. [Catalog API](../../design/features/02-catalog.md#4-api)
 - [ ] When `/` first produces its own `index.html`, update `SpaRewrite` in the same release. Route `/` to `/index.html` and other extensionless storefront paths to `/__spa-fallback.html` until issue 08 adds per-page routing. Pass file requests through.
 - [ ] `meta` exports per route (title, description, canonical, `hreflang`, Open Graph image); `app/seo/jsonLd.ts` serializing with `</` escaped.
 - [x] Emit the product sitemap and its `robots.txt` link from the current Vite production build. [Build instructions](../../../frontend/README.md#build-the-product-sitemap)
 - [ ] Extend the sitemap to the remaining public URLs as their prerendered pages land.
-- [ ] Locale-prefixed pages for non-default locales (`/es/p/<slug>`); measure the build time and record it in the PR (open question 1).
+- [ ] Verify five URLs per product with a single stored slug. The English path is unprefixed and the others start with `/es`, `/pt`, `/de` and `/zh`. Check region-specific hreflang tags and that the Chinese offer uses `CNY`. Record the five-language build time.
 
 ## Acceptance criteria
 

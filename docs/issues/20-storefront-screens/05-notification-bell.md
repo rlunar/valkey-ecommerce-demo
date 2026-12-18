@@ -27,7 +27,7 @@ due: 2027-09-22
 ## Implementation (green)
 
 - [ ] `src/api/adapters/{mock,api}/notifications.js`; `src/components/notifications/{NotificationBell,NotificationList}.jsx`; `useNotificationStream` hook with the lock, channel, visibility and fallback logic.
-- [ ] Bell in `HeaderOne`, `HeaderTwo`, `HeaderThree`; strings in `en.json` and `es.json`.
+- [ ] Bell in `HeaderOne`, `HeaderTwo`, `HeaderThree`; strings in the five storefront translation bundles.
 
 ## Acceptance criteria
 
