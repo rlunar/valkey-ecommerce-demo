@@ -4,8 +4,8 @@ labels: [backend, feature:wishlist-alerts, tdd, valkey, database]
 milestone: "M6 Complete shop"
 depends_on: ["23-wishlist-alerts/02-alert-subscriptions", "00-platform/08-notifications-sse", "00-platform/10-notification-consumer"]
 estimate: 4
-start: 2027-08-03
-due: 2027-08-06
+start: 2027-08-18
+due: 2027-08-23
 ---
 ## Context
 

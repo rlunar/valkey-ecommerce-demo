@@ -1,17 +1,15 @@
 import React from "react";
 import Preloader from "../helper/Preloader";
 import HeaderOne from "../components/HeaderOne";
-import ProductDetailsOne from "../components/ProductDetailsOne";
-import NewArrivalTwo from "../components/NewArrivalTwo";
+import ProductPageContent from "../components/ProductPageContent";
 import ShippingOne from "../components/ShippingOne";
 import NewsletterOne from "../components/NewsletterOne";
 import FooterOne from "../components/FooterOne";
 import BottomFooter from "../components/BottomFooter";
-import BreadcrumbTwo from './../components/BreadcrumbTwo';
 import ScrollToTop from "react-scroll-to-top";
 import ColorInit from "../helper/ColorInit";
 
-const ProductDetailsPageOne = () => {
+const ProductDetailsPageOne = ({ locale }) => {
 
 
 
@@ -19,7 +17,7 @@ const ProductDetailsPageOne = () => {
     <>
 
       {/* Preloader */}
-      <Preloader />
+      {!document.getElementById('default-page-meta') && <Preloader />}
 
       {/* ColorInit */}
       <ColorInit color={false} />
@@ -30,14 +28,7 @@ const ProductDetailsPageOne = () => {
       {/* HeaderOne */}
       <HeaderOne />
 
-      {/* Breadcrumb */}
-      <BreadcrumbTwo title={"Product Details"} />
-
-      {/* ProductDetailsOne */}
-      <ProductDetailsOne />
-
-      {/* NewArrivalTwo */}
-      <NewArrivalTwo />
+      <ProductPageContent locale={locale} />
 
       {/* ShippingOne */}
       <ShippingOne />

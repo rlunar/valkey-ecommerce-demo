@@ -4,8 +4,8 @@ labels: [frontend, feature:email, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["25-email/02-email-verification", "25-email/03-password-reset", "19-storefront-api/01-api-client-and-auth"]
 estimate: 2
-start: 2027-10-07
-due: 2027-10-08
+start: 2027-10-25
+due: 2027-10-26
 ---
 ## Context
 

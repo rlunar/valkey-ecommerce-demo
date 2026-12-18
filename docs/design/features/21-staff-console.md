@@ -4,7 +4,7 @@
 
 ## 1. Goal and scope
 
-Staff sign in with their directory account (feature 18) at `/staff` and run the shop from the browser instead of `psql` and `curl`:
+Staff sign in with their directory account (feature 18) at `https://staff.domain.example` ([ADR 0021](../adr/0021-staff-console-separate-origin.md): its own CloudFront distribution, edge sign-in with signed cookies) and run the shop from the browser instead of `psql` and `curl`:
 
 - **Admins** see everything and can do everything below, including the audit log.
 - **Merchandisers** run the catalog, coupons and ads, and see the business dashboard.
@@ -13,7 +13,7 @@ Staff sign in with their directory account (feature 18) at `/staff` and run the 
 The feature has two halves:
 
 1. **Backend.** One authorization layer, `require_staff(permission)`, used by every admin route, old and new; the missing admin endpoints (coupon create and update, staff lists of products, translations, ads, orders, deliveries and agents, staff order cancel, delivery reassignment); and an append-only audit log of every staff write and every view of customer personal data.
-2. **Frontend.** A lazy-loaded React area under `/staff/*` in the existing storefront app: sign-in, a role-aware shell, and the screens in section 4.2.
+2. **Frontend.** A separate React Router 8 app (`staff/` workspace, shared widgets and API client in `packages/ui`) served only from the staff origin: sign-in, a role-aware shell, the screens in section 4.3, and the design docs at `/docs` (section 12). Route paths in this document keep the `/staff` prefix for readability; on the staff origin it is dropped (`/staff/orders` is `https://staff.domain.example/orders`).
 
 Out of scope:
 
@@ -31,6 +31,7 @@ Out of scope:
 | 18 maps `shop-admins` → `admin`, `shop-support` → `support` | Adds `cn=shop-merchandisers` → `merchandiser` | Least privilege: catalog and coupon work does not need traces, orders or customer addresses |
 | 02 and 05: product and ad writes on behalf of a vendor are "admin" | A staff session with `catalog.write` (products) or `ads.manage` (ads) acts as that admin: it must pass `vendorId`, as the existing tests (`test_admin_must_pass_vendor_id`) require | Same rules, explicit permission |
 | 03: "coupon administration endpoints (coupons are seeded or inserted by operators in PostgreSQL)" | `POST` and `PATCH /api/staff/coupons` (section 4.1) | Operators editing PostgreSQL by hand bypass the outbox, so `coupon:<CODE>` would go stale |
+| 21 (first version): console at `/staff/*` inside the storefront app | Own app on `staff.domain.example`, second CloudFront distribution, signed cookies, staff-only `X-Origin-Verify` secret | One XSS in shopper code must not reach staff APIs ([ADR 0021](../adr/0021-staff-console-separate-origin.md)) |
 | 10: `cancel_reason IN ('expired', 'user', 'payment_failed')` | Adds `'staff'` | A support agent can cancel a pending order for a customer; the audit log records who |
 
 ## 2. Requirements traceability
@@ -298,6 +299,7 @@ sequenceDiagram
 | `orders.read`, `orders.read_pii`, `orders.cancel` | yes | | yes |
 | `deliveries.read`, `deliveries.assign` | yes | | yes |
 | `audit.read` | yes | | |
+| `docs.read` (design docs at `/docs`, section 12) | yes | yes | yes |
 
 The matrix is one dict in `platform/staff_authz.py`; `GET /api/staff/me` returns the row of the caller, and `test_permission_matrix` calls every staff route with every role and compares the status (`2xx`/`4xx` other than `403` versus `403`) with the matrix. A role not in the matrix gets nothing.
 
@@ -356,8 +358,42 @@ Frontend (Vitest, React Testing Library; API adapter with recorded responses fro
 - [`21-staff-console/07`](../../issues/21-staff-console/07-catalog-and-translation-screens.md) Catalog, images and translation screens
 - [`21-staff-console/08`](../../issues/21-staff-console/08-coupon-and-ads-screens.md) Coupon and ads screens
 - [`21-staff-console/09`](../../issues/21-staff-console/09-orders-deliveries-screens-and-e2e.md) Orders, deliveries and audit screens, end-to-end test
+- [`21-staff-console/10`](../../issues/21-staff-console/10-staff-distribution-and-edge-auth.md) Second CloudFront distribution, signed-cookie edge sign-in, staff origin secret, strict CSP
+- [`21-staff-console/11`](../../issues/21-staff-console/11-design-docs-site.md) Design docs at `/docs`: ADRs, features, issues, schedule, decision log
 
 ## 11. Open questions
 
 - Should approving a translation by editing it (a staff `PATCH` of `translations`) also set `machine_translated = false`? This design says yes for staff edits and no for vendor edits; 17/12 should confirm.
 - Should refunds of confirmed orders need two people (four-eyes) above an amount? Left to the returns feature, which adds the refund action to `/staff/orders/:id`.
+
+## 12. Design docs at `/docs`
+
+Staff read every decision of the project at `https://staff.domain.example/docs`, behind the same edge sign-in as the console ([ADR 0021](../adr/0021-staff-console-separate-origin.md)). The source of truth stays in git; the site is a rendering of it, rebuilt on every staff deploy.
+
+| Path | Content | Source |
+|------|---------|--------|
+| `/docs` | Overview: architecture, ADR table, feature table, milestones | `docs/design/README.md` |
+| `/docs/decisions` | Decision log: every decision with its date, who made it, the options considered and links to the ADRs and issues it changed | [`docs/design/decision-log.md`](../decision-log.md) |
+| `/docs/adr/<nnnn>` | Each ADR, with its status and date in a header strip | `docs/design/adr/*.md` |
+| `/docs/features/<nn>` | Each feature design | `docs/design/features/*.md` |
+| `/docs/issues/<feature>/<nn>` | Each issue draft, with its milestone, dependencies, estimate and dates from the front matter | `docs/issues/**` |
+| `/docs/schedule` | Critical path, parallel tracks, milestone dates | `docs/design/critical-path.md` |
+| `/docs/conventions`, `/docs/schema` | Conventions; the PostgreSQL schema as highlighted SQL | `conventions.md`, `schema.sql` |
+| `/docs/diagrams` | The interactive d3 decision diagrams | `docs/design/diagrams/` (already CSP-safe: external scripts only) |
+
+How it is built, and why:
+
+- **Static HTML, not React pages.** A build script in the `staff/` workspace renders each Markdown file with `marked` 18.4.2 (no dependencies) to one HTML page with a shared layout and table of contents. Raw HTML in Markdown is escaped, not passed through. The pages need no JavaScript and no `innerHTML`, so they satisfy the staff CSP and Trusted Types as they are.
+- **Mermaid is pre-rendered.** Every ```` ```mermaid ```` block becomes an inline SVG at build time with Mermaid CLI 12.2.0, the same tool and version that `scripts/docs/check-design.sh` uses to validate them, so no diagram library runs in the browser.
+- **Links keep working.** Relative links between documents (`../adr/0018-...md`, `../../issues/...`) are rewritten to their `/docs/...` paths; a link to a missing document fails the build.
+- **What it shows is what is merged.** The site is built from the commit being deployed and shows that commit's short SHA and date in the footer, so a reader knows which version of a decision they see.
+- **Who can read it:** every staff role (`docs.read`, granted to `admin`, `merchandiser` and `support` in the permission matrix of section 7.1). The pages are `noindex` like the rest of the origin.
+
+```mermaid
+flowchart LR
+  G[docs/design and docs/issues at the deployed commit] --> R[staff build: marked to HTML, Mermaid CLI to SVG, link rewrite]
+  R --> S3[(S3 staff bucket /docs)]
+  ST[Staff browser with signed cookies] --> CF[CloudFront staff.domain.example]
+  CF --> S3
+```
+

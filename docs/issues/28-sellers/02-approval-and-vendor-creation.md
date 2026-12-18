@@ -4,8 +4,8 @@ labels: [backend, feature:sellers, tdd, database, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["28-sellers/01-seller-applications", "18-ldap/03-staff-sign-in", "00-platform/06-projector", "00-platform/10-notification-consumer"]
 estimate: 4
-start: 2027-07-14
-due: 2027-07-19
+start: 2027-07-27
+due: 2027-07-30
 ---
 ## Context
 
@@ -28,7 +28,7 @@ due: 2027-07-19
 
 - [ ] `features/sellers/review.py` (`approve`, `reject`, `suspend`, `reactivate`) with the SQL of section 5.2.
 - [ ] Admin endpoints under `/api/admin/seller-applications` and `/api/admin/vendors/:id/*` (staff session, CSRF).
-- [ ] Projector: vendor read model gains `status`, `country`; `notify` group handles `user.seller_approved` and `user.seller_rejected`.
+- [ ] Send approval and status changes through the catalog's vendor projector. Handle `user.seller_approved` and `user.seller_rejected` in the `notify` group.
 
 ## Acceptance criteria
 

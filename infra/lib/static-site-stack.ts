@@ -1,14 +1,19 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { Aws, CfnOutput, Duration, RemovalPolicy, Stack, Validations, type StackProps } from 'aws-cdk-lib';
+import { createHash } from 'node:crypto';
+import { Aws, CfnOutput, CustomResource, Duration, IgnoreMode, RemovalPolicy, Stack, Validations, type StackProps } from 'aws-cdk-lib';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as nodejs from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment';
 import * as wafv2 from 'aws-cdk-lib/aws-wafv2';
+import { Provider } from 'aws-cdk-lib/custom-resources';
 import type { Construct } from 'constructs';
+import { productRouteKeys } from './product-routes';
 
 export interface StaticSiteStackProps extends StackProps {
   /** Directory holding the production build of the React app (frontend/build). */
@@ -42,7 +47,7 @@ export class StaticSiteStack extends Stack {
     super(scope, id, props);
 
     const buildDir = path.resolve(props.siteBuildDir);
-    for (const required of ['index.html', 'static']) {
+    for (const required of ['index.html', 'static', 'sitemap.xml', 'robots.txt']) {
       if (!fs.existsSync(path.join(buildDir, required))) {
         throw new Error(
           `Missing ${required} in ${buildDir}. Run "npm ci && npm run build" in frontend/ first.`,
@@ -170,23 +175,13 @@ export class StaticSiteStack extends Stack {
       },
     });
 
-    // ---------- SPA routing ----------
-    // Rewrite client-side routes (paths whose last segment has no file extension)
-    // to /index.html. Requests for real files pass through, so a missing asset
-    // still fails instead of returning the HTML shell.
+    // ---------- Storefront routing ----------
+    const routeStore = new cloudfront.KeyValueStore(this, 'ProductRouteStore');
     const spaRewrite = new cloudfront.Function(this, 'SpaRewrite', {
-      comment: 'Serve index.html for React Router paths',
+      comment: 'Serve built product HTML and fall back to React Router',
       runtime: cloudfront.FunctionRuntime.JS_2_0,
-      code: cloudfront.FunctionCode.fromInline(`
-function handler(event) {
-  var request = event.request;
-  var uri = request.uri;
-  var lastSegment = uri.substring(uri.lastIndexOf('/') + 1);
-  if (lastSegment.indexOf('.') === -1) {
-    request.uri = '/index.html';
-  }
-  return request;
-}`),
+      keyValueStore: routeStore,
+      code: cloudfront.FunctionCode.fromFile({ filePath: path.join(__dirname, 'spa-rewrite.mjs') }),
     });
 
     // ---------- CloudFront ----------
@@ -199,7 +194,8 @@ function handler(event) {
       webAclId: webAcl.attrArn,
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(siteBucket, {
-          originAccessLevels: [cloudfront.AccessLevel.READ],
+          // ListBucket lets S3 return 404 for a missing file through this distribution.
+          originAccessLevels: [cloudfront.AccessLevel.READ, cloudfront.AccessLevel.LIST],
         }),
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
         allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD,
@@ -211,6 +207,16 @@ function handler(event) {
           { function: spaRewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST },
         ],
       },
+    });
+    siteBucket.addToResourcePolicy(new iam.PolicyStatement({
+      effect: iam.Effect.DENY,
+      principals: [new iam.ServicePrincipal('cloudfront.amazonaws.com')],
+      actions: ['s3:GetObject'],
+      resources: [siteBucket.arnForObjects('__route-index/*')],
+    }));
+    Validations.of(this.distribution).acknowledge({
+      id: 'Annotation::@aws-cdk/aws-cloudfront-origins:listBucketSecurityRisk',
+      reason: 'The default root object and viewer-request function both route / to index.html.',
     });
 
     // ---------- CloudFront access logs (standard logging v2) ----------
@@ -267,21 +273,101 @@ function handler(event) {
       memoryLimit: 1024,
     });
 
-    // Everything else (index.html, images, fonts, CSS under assets/) keeps its
-    // name across releases, so browsers revalidate it on every load.
-    const shellDeployment = new s3deploy.BucketDeployment(this, 'DeploySiteShell', {
-      sources: [s3deploy.Source.asset(buildDir, { exclude: ['static/**', '**/*.map', '.htaccess', '_redirects'] })],
+    const withPublicOrigin = (patterns: string[]): s3deploy.ISource => {
+      const asset = s3deploy.Source.asset(buildDir, {
+        ignoreMode: IgnoreMode.GIT,
+        exclude: ['**', '!**/', ...patterns.map(pattern => '!/' + pattern)],
+      });
+      // The assigned distribution origin becomes available during deployment.
+      return {
+        bind: (scope, context) => ({
+          ...asset.bind(scope, context),
+          markers: { 'http://localhost:4173/': `https://${this.distribution.distributionDomainName}/` },
+        }),
+      };
+    };
+    const productHtml = ['p/*/index.html', '*/p/*/index.html'];
+    const sitemaps = ['robots.txt', 'sitemap.xml', 'sitemap-*.xml'];
+    const keys = productRouteKeys(buildDir);
+    const manifest = JSON.stringify(keys);
+    const manifestKey = '__route-index/' + createHash('sha256').update(manifest).digest('hex') + '.json';
+    const productDeployment = new s3deploy.BucketDeployment(this, 'DeployProductPages', {
+      sources: [...(keys.length ? [withPublicOrigin(productHtml)] : []), s3deploy.Source.data(manifestKey, manifest)],
       destinationBucket: siteBucket,
-      // Keep prune from deleting the bundles uploaded by DeployStaticAssets.
-      exclude: ['static/*'],
+      prune: false,
+      cacheControl: [s3deploy.CacheControl.noCache()],
+      distribution: this.distribution,
+      distributionPaths: ['/*'],
+      memoryLimit: 1024,
+    });
+    productDeployment.node.addDependency(staticDeployment);
+
+    const shellDeployment = new s3deploy.BucketDeployment(this, 'DeploySiteShell', {
+      sources: [
+        s3deploy.Source.asset(buildDir, { exclude: ['static/**', '**/*.map', '.htaccess', '_redirects', ...sitemaps, ...productHtml] }),
+        withPublicOrigin(sitemaps),
+      ],
+      destinationBucket: siteBucket,
+      // An edge can still reference a retired page while store updates propagate.
+      exclude: ['static/*', ...productHtml, '__route-index/*'],
       prune: true,
       cacheControl: [s3deploy.CacheControl.noCache()],
       distribution: this.distribution,
       distributionPaths: ['/*'],
       memoryLimit: 1024,
     });
-    // Upload the new bundles before the index.html that references them.
-    shellDeployment.node.addDependency(staticDeployment);
+    shellDeployment.node.addDependency(productDeployment);
+
+    const publisherLogs = new logs.LogGroup(this, 'ProductRouteLogs', { retention: logs.RetentionDays.ONE_MONTH });
+    const routeRole = (id: string) => {
+      const role = new iam.Role(this, id, { assumedBy: new iam.ServicePrincipal('lambda.amazonaws.com') });
+      publisherLogs.grantWrite(role);
+      return role;
+    };
+    const publisherRole = routeRole('ProductRoutePublisherRole');
+    const publisher = new nodejs.NodejsFunction(this, 'ProductRoutePublisher', {
+      entry: path.join(__dirname, 'route-index-publisher.ts'),
+      depsLockFilePath: path.join(__dirname, '../package-lock.json'),
+      runtime: lambda.Runtime.NODEJS_26_X,
+      role: publisherRole,
+      logGroup: publisherLogs,
+      bundling: { bundleAwsSDK: true, minify: true },
+      timeout: Duration.minutes(10),
+    });
+    publisher.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['s3:GetObject'],
+      resources: [siteBucket.arnForObjects('__route-index/*')],
+    }));
+    publisher.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['cloudfront-keyvaluestore:DescribeKeyValueStore', 'cloudfront-keyvaluestore:ListKeys', 'cloudfront-keyvaluestore:UpdateKeys'],
+      resources: [routeStore.keyValueStoreArn],
+    }));
+    const providerRole = routeRole('ProductRouteProviderRole');
+    const provider = new Provider(this, 'ProductRouteProvider', {
+      onEventHandler: publisher,
+      frameworkOnEventRole: providerRole,
+      logGroup: publisherLogs,
+    });
+    const bucketId = this.getLogicalId(siteBucket.node.defaultChild as s3.CfnBucket);
+    Validations.of(publisherRole).acknowledge({
+      id: `AwsSolutions-IAM5[Resource::<${bucketId}.Arn>/__route-index/*]`,
+      reason: 'Each release has an immutable manifest key. Rollback reads older manifests in this prefix.',
+    });
+    const publisherId = this.getLogicalId(publisher.node.defaultChild as lambda.CfnFunction);
+    Validations.of(providerRole).acknowledge({
+      id: `AwsSolutions-IAM5[Resource::<${publisherId}.Arn>:*]`,
+      reason: 'The CDK provider grants invocation of the publisher and its qualified versions.',
+    });
+    Validations.of(provider).acknowledge({
+      id: 'AwsSolutions-L1',
+      reason: 'The framework Lambda runtime is selected and maintained by the CDK Provider construct.',
+    });
+    const index = new CustomResource(this, 'PublishProductRoutes', {
+      resourceType: 'Custom::ProductRouteIndex',
+      serviceToken: provider.serviceToken,
+      properties: { StoreArn: routeStore.keyValueStoreArn, Bucket: siteBucket.bucketName, ManifestKey: manifestKey },
+    });
+    index.node.addDependency(shellDeployment);
 
     new CfnOutput(this, 'SiteUrl', { value: `https://${this.distribution.distributionDomainName}` });
     new CfnOutput(this, 'DistributionId', { value: this.distribution.distributionId });

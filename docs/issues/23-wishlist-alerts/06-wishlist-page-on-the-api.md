@@ -4,8 +4,8 @@ labels: [frontend, feature:wishlist-alerts, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["23-wishlist-alerts/02-alert-subscriptions", "19-storefront-api/01-api-client-and-auth", "19-storefront-api/03-cart-and-coupons"]
 estimate: 3
-start: 2027-09-27
-due: 2027-09-29
+start: 2027-10-13
+due: 2027-10-15
 ---
 ## Context
 

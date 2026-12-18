@@ -4,8 +4,8 @@ labels: [backend, feature:platform, valkey, realtime, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["00-platform/03-valkey-clients", "00-platform/07-job-queue"]
 estimate: 2
-start: 2027-03-04
-due: 2027-03-05
+start: 2027-03-15
+due: 2027-03-16
 ---
 ## Context
 

@@ -38,7 +38,7 @@ Out of scope: vendor, seller and staff screens (ad creation and stats, analytics
 | Prices are the server's | Cards use `price` and, in the agent panel, `priceText` from the response; no client conversion in API mode | `test_agent_card_uses_price_text` |
 | Live notifications without polling | `EventSource('/api/stream/notifications')` in one tab per browser (Web Locks), replay with `Last-Event-ID` | `NotificationBell.test.jsx`, `test_one_stream_per_browser` |
 | Unread count and mark-as-read | `GET /api/notifications`, `POST /api/notifications/read` with the newest entry ID | `test_mark_read_clears_badge_in_all_tabs` |
-| Shopper text in the launch languages | Strings in `src/i18n/{en,es}.json` (17/09) | `test_every_new_string_has_en_and_es` |
+| Shopper text in the launch languages | Strings in `src/i18n/{en,es,pt,de,zh}.json` (17/09) | `test_every_new_string_has_all_storefront_languages` |
 
 ## 3. Data model
 
@@ -202,7 +202,7 @@ Vitest and React Testing Library for components, contract tests per adapter run 
 4. `SemanticResults.test.jsx`: toggle keeps `q` and filters; `503` falls back to keyword; "More like this"; no element calls `/api/search/by-image`.
 5. `AgentPanel.test.jsx`: send, render results with `priceText`, clarification buttons, feedback once per turn, `429`, `404` restart, resume from `sessionStorage`, HTML in text stays text, hidden in mock mode.
 6. `NotificationBell.test.jsx`: one stream per browser with two fake tabs, badge sync over `BroadcastChannel`, mark-as-read, fallback to polling after three failures, stream closed after 5 minutes hidden, closed on sign-out, unknown kind.
-7. `test_every_new_string_has_en_and_es`.
+7. `test_every_new_string_has_all_storefront_languages`.
 8. Playwright (extends `e2e/shop.spec.ts` of 19/06): accept personalization → view three chairs → "Recommended for you" shows chairs; a seeded ad is seen and clicked and its stats count one impression and one click; ask the agent "a desk lamp under 30 dollars" and add a result to the cart; after checkout the bell shows "Order confirmed" without a reload.
 
 ## 10. Issue breakdown

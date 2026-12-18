@@ -4,8 +4,8 @@ labels: [backend, feature:email, tdd, valkey, database]
 milestone: "M6 Complete shop"
 depends_on: ["00-platform/02-postgres-migrations", "00-platform/07-job-queue", "00-platform/09-local-dev-stack", "17-global-commerce/02-money-and-fx", "17-global-commerce/03-viewer-context", "17-global-commerce/11-log-privacy"]
 estimate: 5
-start: 2027-07-15
-due: 2027-07-21
+start: 2027-07-29
+due: 2027-08-04
 ---
 ## Context
 

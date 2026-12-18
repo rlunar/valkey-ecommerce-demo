@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront-screens, tdd, search]
 milestone: "M6 Complete shop"
 depends_on: ["19-storefront-api/02-catalog-and-search", "07-vector-search/02-semantic-search", "07-vector-search/03-similar-products", "07-vector-search/04-by-image-501-and-latency"]
 estimate: 2
-start: 2027-09-09
-due: 2027-09-10
+start: 2027-09-24
+due: 2027-09-27
 ---
 ## Context
 

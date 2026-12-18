@@ -45,8 +45,23 @@ The facts marked **verified** were run against the container images listed below
 | Grafana | 13.3.2 | `grafana/grafana:13.3.2` | Dashboards. |
 | d3 | 7.9.2 | vendored in `docs/design/diagrams/d3.v7.min.js` | Interactive diagrams. |
 | Mermaid CLI | 12.2.0 | `@mermaid-js/mermaid-cli` | Validates every mermaid block in CI. |
+| Node.js | 22 LTS (≥ 22.22.0) | `node:22` in CI | Frontend build; React Router 8's minimum. |
+| React, React DOM | 19.3.1 | `react`, `react-dom` | With React Compiler 1.0 (`babel-plugin-react-compiler`, `@rolldown/plugin-babel` 0.3.2). ADR 0020. |
+| React Router | 8.5.5 | `react-router`, `@react-router/dev` | Framework mode, `ssr: false`, build-time prerender, SPA fallback. ADR 0018. |
+| Vite | 8.4.4 | `vite`, `@vitejs/plugin-react` 6.3.1 | Build and dev server; Lightning CSS 1.33 minifier. |
+| TypeScript | 7.1.2 | `typescript` | The only TypeScript in the toolchain; strict, adopted file by file. ADR 0020. |
+| Bootstrap | 5.3.9 | `bootstrap` (Sass only, no JavaScript) | `sass` 1.108, `rtlcss` for the RTL twin. ADR 0019. |
+| Phosphor icons | 2.1.10 | `@phosphor-icons/react` (per-icon SSR imports) | Inline SVG. ADR 0019. |
+| i18next | 27.2.13 | `i18next`, `react-i18next` 18.0.3 | UI text (17/09). |
+| orval | 8.54.0 | `orval` (`client: 'fetch'`) | API models and typed fetch functions from the backend's `openapi.json`, through the `apiFetch` mutator; needs no TypeScript compiler API. ADR 0020. |
+| Biome | 2.6.11 | `@biomejs/biome` | Lint and format. |
+| Vitest, React Testing Library | 5.1.2, 16.3.3 | `vitest`, `@testing-library/react`, `jsdom` 31 | Unit and component tests. |
+| Playwright | 1.66.0 | `@playwright/test`, `@axe-core/playwright` 4.14.1 | End to end on Chromium, Firefox, WebKit; accessibility. |
+| knip, size-limit | 6.56.2, 14.3.0 | | Dead code; bundle budgets. |
+| sharp | 0.35.6 | `sharp` | AVIF/WebP variants in the catalog import. |
+| web-vitals | 6.2.3 | `web-vitals` | Field LCP, CLS, INP with consent. |
 
-Pin exact versions in `backend/pyproject.toml` and `uv.lock`. Upgrade with a Dependabot PR, never inside a feature PR.
+Pin exact versions in `backend/pyproject.toml` and `uv.lock`, and in `frontend/package-lock.json` (frontend versions checked on the npm registry 2026-12-17). Upgrade with a Dependabot PR, never inside a feature PR.
 
 ## 2. Architecture decisions
 
@@ -68,6 +83,11 @@ Pin exact versions in `backend/pyproject.toml` and `uv.lock`. Upgrade with a Dep
 | Testing | TDD, test pyramid, real containers for integration tests | [0014](adr/0014-tdd-test-strategy.md) |
 | Auth sessions | Opaque random token, hashed key in Valkey, cookie + CSRF | [0015](adr/0015-session-tokens.md) |
 | Global commerce | Minor-unit money + currency, destination tax, multilingual search and embeddings, opt-in consent | [0016](adr/0016-global-commerce.md) |
+| Transactional email | SES in AWS, Mailpit locally, `jobs:email`, hashed single-use tokens, suppression | [0017](adr/0017-transactional-email.md) |
+| Storefront rendering | React 19 + React Router 8 framework mode, `ssr: false`, prerendered catalog, SPA fallback, static on CloudFront | [0018](adr/0018-storefront-rendering-and-routing.md) |
+| Storefront UI layer | No jQuery or plugins; platform widgets, Bootstrap Sass modules, inline SVG icons, AVIF/WebP, CI budgets | [0019](adr/0019-lean-ui-and-assets.md) |
+| Storefront tooling | TypeScript 7, generated API types, router-native data, React Compiler, Biome, Vitest, Playwright | [0020](adr/0020-frontend-language-data-and-tooling.md) |
+| Staff origin | Staff console and design docs on a second CloudFront distribution, signed-cookie edge sign-in, staff-only origin secret, strict CSP | [0021](adr/0021-staff-console-separate-origin.md) |
 
 ## 3. Where data lives
 
@@ -128,6 +148,7 @@ Primary read models use the API ID as the key (`product:0192d4e6-...`). Derived 
 | `user:<uuid>`, `product:<uuid>`, `category:<uuid>`, `vendor:<uuid>`, `order:<uuid>`, `ad:<uuid>`, `coupon:<CODE>`, `delivery:<trackingId>` | JSON read models with a `version` field | none | 00, 02, 03, 05, 10, 11 |
 | `category_tree` | Path Hash, path = `/<slug>/<slug>/` (one trailing `/`, same reason as `ratelimit:rules`; the API strips it) | none | 02 |
 | `product_i18n:<uuid>` | JSON `{ "<locale>": {name, shortDescription, description, features} }`, projected from `product_translations` | none | 02 |
+| `product_slugs` | Sorted set of active products. Members are `<stored slug>\|<productId>`, all at score 0, for exact lookup and paginated prerender discovery | none | 02 |
 | `category_i18n:<uuid>` | JSON `{ "<locale>": {name} }` | none | 02 |
 | `product_<lang>:<uuid>` | Search document for language `<lang>` in `SEARCH_LANGUAGES` (translated and folded text plus the filter fields; no vector) | none | 06 |
 | `idx:products_<lang>` | Search index on `product_<lang>:` with `LANGUAGE <lang>` (the default-locale index is `idx:products`) | | 06 |
@@ -225,7 +246,7 @@ Pub/Sub channels (not keys): `notify:<userId>`, `delivery:location:<trackingId>`
 | `semcache:<sha256(model + "\n" + ctx + "\n" + question)>` | Hash `model ctx scope answer embedding`, where `ctx` is `locale:currency:country` | 1 h | 14 |
 | `idx:semcache` | Search index on `semcache:` | | 14 |
 | `recs:feed:<viewerId>` | String (JSON) | 60 s | 13 |
-| `cache:v1:reviews:<hash>`, `cache:v1:deals:<hash>`, `cache:v1:vendors:<hash>` | String (JSON), same rules as the `cache:v1:<route>` row | 60 s | 22, 24, 28 |
+| `cache:v1:reviews:<hash>`, `cache:v1:deals:<hash>`, `cache:v1:vendors:<hash>` | String (JSON), same rules as the `cache:v1:<route>` row | 60 s | 22, 24, 02 respectively |
 
 Losing `valkey-cache` must never change a business result, only latency.
 
@@ -287,6 +308,7 @@ Things HACKATHON.md shows that the backend must **not** copy as-is:
 - Passwords: bcrypt cost 12. Accept 12 to 128 characters whose UTF-8 encoding is at most 72 bytes; reject longer input with `400 password_too_long` rather than truncating.
 - Parameterized SQL only (SQLAlchemy bound parameters). Never format user input into Valkey Search queries: escape TAG values and TEXT terms with `escape_tag` / `escape_text` in `search/query.py` (feature 06) (characters `,.<>{}[]"':;!@#$%^&*()-+=~/\|?` and space, the punctuation list reported by `FT.INFO`).
 - Logs never contain passwords, session tokens, CSRF tokens, full emails, card or UPI data, or precise locations. The log formatter masks the fields in `REDACT_FIELDS` (list in [09-observability](features/09-observability.md) section 7, including `lat` and `lng`).
+- Staff pages and APIs are reachable only through the staff distribution (ADR 0021): CloudFront signed cookies at the edge, then the staff `X-Origin-Verify` secret at the API.
 - Staff routes read only the `__Host-staff` cookie and authorize with `require_staff(permission)` (feature 21); every staff write inserts a `shop.staff_audit_log` row in the same transaction.
 - Email tokens (feature 25) are `secrets.token_urlsafe(32)`, stored only as `sha256(token)`, single use; `forgot password` answers the same way whether or not the account exists.
 - Object store buckets are private. Images reach browsers through CloudFront (Origin Access Control) or presigned URLs with a 5 minute expiry.
@@ -323,8 +345,8 @@ backend/
 - Public image URLs are `ASSETS_BASE_URL + "/" + object_key`. `ASSETS_BASE_URL` is the site origin with no path. New uploads use keys `media/...` in the assets bucket (CloudFront `/media/*`); seeded legacy images keep `assets/products/<file>` (no leading slash) in the site bucket (ADR 0003).
 - Trace context: requests that arrive through CloudFront (valid `X-Origin-Verify`) always start a new trace; a client `traceparent` is only recorded as the span attribute `client.traceparent`. Only internal callers may continue a trace. Never use a trace ID as a uniqueness key (rate-limit log members and request IDs are `uuid.uuid4().hex`).
 - Every response carries `X-Trace-Id` (Challenge 9) and, on rate-limited routes, the `X-RateLimit-*` headers (Challenge 12).
-- Global settings: `CATALOG_CURRENCY` (`INR` for the seed), `DEFAULT_CURRENCY` (`USD`), `REPORTING_CURRENCY` (`EUR`), `DEFAULT_LOCALE` (`en`), `ENABLED_LOCALES` (comma list, launch value `en,es`), `SEARCH_LANGUAGES` (comma list, launch value `en,es`; the first is the default-locale index), `EMBED_MODEL` (`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`), `FX_PROVIDER` (`ecb`), `FX_MAX_AGE_HOURS` (72), `ORDER_RETENTION_YEARS` (7), `CONSENT_POLICY_VERSION`.
-- Settings come from environment variables; `.env` locally. Names: `DATABASE_URL`, `VALKEY_STATE_URL` (alias `VALKEY_URL`), `VALKEY_CACHE_URL`, `VALKEY_<USER>_PASSWORD` for `OPS`, `API`, `REALTIME`, `WORKER`, `PROJECTOR`, `METRICS`, `SHOP_ROUTES` (`api` or `realtime`), `PROMETHEUS_MULTIPROC_DIR`, `FASTEMBED_CACHE_PATH`, `MOCK_WEBHOOK_SECRET`, `DELIVERY_AVG_SPEED_KMH` (default 20), `DELIVERY_HANDLING_SECONDS`, `FALKORDB_URL`, `S3_ENDPOINT_URL`, `S3_BUCKET_ASSETS`, `OPENSEARCH_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `EMBED_MODEL`, `SESSION_COOKIE_SECURE`, `ORIGIN_VERIFY_SECRET` (value CloudFront sends in `X-Origin-Verify`, ADR 0011), `SEMCACHE_MAX_DISTANCE` (default `0.01`, calibrated with the multilingual model: 0.08 hit 10 of 19 different-intent pairs, 0.01 hit none; it now catches case, punctuation and spacing variants, feature 14), `ADS_TOKEN_SECRET`, `ASSETS_BASE_URL`, `SEARCH_INDEX` (default `idx:products`; versioned on schema change, ADR 0007). M6 adds `PUBLIC_BASE_URL`, `APP_ENV`, `STAFF_ALLOWED_CIDRS`, `STAFF_AUDIT_RETENTION_DAYS` (730), `EMAIL_PROVIDER` (`ses` or `smtp`), `EMAIL_FROM`, `EMAIL_REPLY_TO`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SES_REGION`, `SES_CONFIGURATION_SET`, `SES_FEEDBACK_TOPIC_ARN`, `FORGOT_MIN_RESPONSE_MS` (300), `PASSWORD_RESET_TTL_SECONDS` (1800), `KYC_PROVIDER`, `SELLER_TERMS_VERSION`, `NEWSLETTER_UNSUBSCRIBE_SECRET`, `NEWSLETTER_UNSUBSCRIBE_SECRET_PREVIOUS`, `CONTACT_RETENTION_DAYS` (365), `SUPPORT_REPLY_TO`.
+- Global settings: `CATALOG_CURRENCY` (`INR` for the seed), `DEFAULT_CURRENCY` (`USD`), `REPORTING_CURRENCY` (`EUR`), `DEFAULT_LOCALE` (`en`), `ENABLED_LOCALES` (storefront language keys `en,es,pt,de,zh`; regional tags and paired currencies in [ADR 0016](adr/0016-global-commerce.md#storefront-languages-and-currencies)), `SEARCH_LANGUAGES` (comma list, launch value `en,es`; the first is the default-locale index), `EMBED_MODEL` (`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`), `FX_PROVIDER` (`ecb`), `FX_MAX_AGE_HOURS` (72), `ORDER_RETENTION_YEARS` (7), `CONSENT_POLICY_VERSION`.
+- Settings come from environment variables; `.env` locally. Names: `DATABASE_URL`, `VALKEY_STATE_URL` (alias `VALKEY_URL`), `VALKEY_CACHE_URL`, `VALKEY_<USER>_PASSWORD` for `OPS`, `API`, `REALTIME`, `WORKER`, `PROJECTOR`, `METRICS`, `SHOP_ROUTES` (`api` or `realtime`), `PROMETHEUS_MULTIPROC_DIR`, `FASTEMBED_CACHE_PATH`, `MOCK_WEBHOOK_SECRET`, `DELIVERY_AVG_SPEED_KMH` (default 20), `DELIVERY_HANDLING_SECONDS`, `FALKORDB_URL`, `S3_ENDPOINT_URL`, `S3_BUCKET_ASSETS`, `OPENSEARCH_URL`, `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `EMBED_MODEL`, `SESSION_COOKIE_SECURE`, `ORIGIN_VERIFY_SECRET` (value CloudFront sends in `X-Origin-Verify`, ADR 0011), `STAFF_ORIGIN_VERIFY_SECRET` (the staff distribution's value; staff and admin routes accept only it, ADR 0021), `STAFF_BASE_URL`, `STAFF_CLOUDFRONT_KEY_PAIR_ID`, `SEMCACHE_MAX_DISTANCE` (default `0.01`, calibrated with the multilingual model: 0.08 hit 10 of 19 different-intent pairs, 0.01 hit none; it now catches case, punctuation and spacing variants, feature 14), `ADS_TOKEN_SECRET`, `ASSETS_BASE_URL`, `SEARCH_INDEX` (default `idx:products`; versioned on schema change, ADR 0007). M6 adds `PUBLIC_BASE_URL`, `APP_ENV`, `STAFF_ALLOWED_CIDRS`, `STAFF_AUDIT_RETENTION_DAYS` (730), `EMAIL_PROVIDER` (`ses` or `smtp`), `EMAIL_FROM`, `EMAIL_REPLY_TO`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_TLS`, `SES_REGION`, `SES_CONFIGURATION_SET`, `SES_FEEDBACK_TOPIC_ARN`, `FORGOT_MIN_RESPONSE_MS` (300), `PASSWORD_RESET_TTL_SECONDS` (1800), `KYC_PROVIDER`, `SELLER_TERMS_VERSION`, `NEWSLETTER_UNSUBSCRIBE_SECRET`, `NEWSLETTER_UNSUBSCRIBE_SECRET_PREVIOUS`, `CONTACT_RETENTION_DAYS` (365), `SUPPORT_REPLY_TO`.
 - Viewer identity (`platform/viewer.py`): `viewerId` is `user:<uuid>` for a signed-in user, otherwise `guest:<guestId>` from the cookie `__Host-guest` (`secrets.token_urlsafe(16)`, `Secure; HttpOnly; SameSite=Lax; Path=/`, 30 days). The guest cart (`cart:guest:<guestId>`), guest history and ad frequency caps all use it.
 - `EXPIREAT` with a time in the past deletes the key: bucket writers skip events whose bucket has already expired.
 
@@ -348,7 +370,7 @@ Each issue lists its tests before its implementation tasks. The pull request tha
 | Integration | pytest + testcontainers | `valkey/valkey-bundle:9.2-alpine`, `postgres:18`, `rustfs/rustfs:1.0.7`, `falkordb/falkordb:6.2.1-valkey` | Under 5 min |
 | Contract | pytest | Flask test client; responses validated against Pydantic models and the HACKATHON JSON contracts | Under 1 min |
 | Concurrency | pytest + threads | Real containers; for example 50 checkouts racing for 10 units | Part of integration |
-| Frontend | Jest, React Testing Library | `frontend/` | Existing suite |
+| Frontend | Vitest 5, React Testing Library 16; Playwright 1.66 + axe on Chromium, Firefox, WebKit; `size-limit` budgets (ADRs 0019, 0020) | `frontend/` (mock mode build) | Under 3 min |
 | Smoke | `scripts/smoke.sh` (gum) | Deployed environment | After each deploy |
 
 - Containers start once per test session; each test runs `FLUSHALL` on Valkey (which also drops indexes, so the fixture recreates them) and runs inside a PostgreSQL transaction that is rolled back.

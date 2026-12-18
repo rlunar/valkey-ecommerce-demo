@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront-screens, tdd, ci]
 milestone: "M6 Complete shop"
 depends_on: ["20-storefront-screens/01-recommendation-rails", "20-storefront-screens/02-sponsored-ad-slots", "20-storefront-screens/03-smart-search-and-more-like-this", "20-storefront-screens/04-agent-chat-panel", "20-storefront-screens/05-notification-bell", "19-storefront-api/06-trending-and-e2e"]
 estimate: 2
-start: 2027-10-05
-due: 2027-10-06
+start: 2027-10-21
+due: 2027-10-22
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [backend, frontend, feature:newsletter-contact, tdd, database]
 milestone: "M6 Complete shop"
 depends_on: ["29-newsletter-contact/03-contact-form", "21-staff-console/01-staff-shell", "18-ldap/03-staff-sign-in"]
 estimate: 4
-start: 2027-09-17
-due: 2027-09-22
+start: 2027-10-04
+due: 2027-10-07
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [backend, feature:catalog, valkey, tdd]
 milestone: "M2 Catalog and cart"
 depends_on: ["00-platform/06-projector", "00-platform/04-catalog-seed-postgres", "06-full-text-search/06-text-folding", "17-global-commerce/01-reference-data-and-config"]
 estimate: 5
-start: 2027-02-09
-due: 2027-02-15
+start: 2027-02-23
+due: 2027-03-01
 ---
 ## Context
 
@@ -19,6 +19,7 @@ Global model (ADR 0016): `price` is the base price in minor units of the base cu
 - [ ] Unit `test_ancestor_ids_order`: API IDs, deepest first.
 - [ ] Integration `test_projection_query_returns_ancestors_and_images` (PG): `ancestor_ids` deepest first, images primary first (query in 02-catalog section 3.1).
 - [ ] Integration `test_product_read_model_matches_contract`: Pydantic contract plus the added fields; no `source`, no `inventory`.
+- [ ] Verify that publishing adds the exact stored slug to `product_slugs`, archiving removes it, replaying an older event cannot restore it, and rebuilding repairs a missing entry at the current document version.
 - [ ] Unit `test_image_url_has_one_slash`: `assets/products/abo/x.jpg` and `media/products/<id>/<uuid>.jpg` give `<origin>/<key>`; a key starting with `/` raises.
 - [ ] Integration `test_invalid_document_is_not_written`: a price that is not an integer is rejected by the mapper before `JSON.SET` (under `search.emulate-release 1.3.0` such a key would be dropped from the index).
 - [ ] Integration `test_category_tree_projection`: `PHPATHCOUNT category_tree` is 48 after the seed; `PHPREFIXES category_tree /furniture/chairs/ WITHVALUES` returns chairs then furniture. Every stored path ends with one `/` ([modules/path-hash.md](../../design/modules/path-hash.md) trap 1).
@@ -34,6 +35,7 @@ Global model (ADR 0016): `price` is the base price in minor units of the base cu
 ## Implementation (green)
 
 - [ ] `features/catalog/mappers.py`: row to read model, `filter_attrs`, `image_url(settings.assets_base_url, object_key)`.
+- [ ] Maintain active slug membership in the same version-guarded operation as the product document. Project `status`, `country` and `joinedAt` into the vendor read model for public detail. Exclude contact and address fields.
 - [ ] Category handler: `JSON.SET category:<uuid>`, `PHSET category_tree <path>/ FIELDS 4 id <id> name <name> icon <icon> sortOrder <n>`, `PHDEL` of old paths on a move.
 - [ ] Typed wrappers used: `phset`, `phprefixes`, `phpathscan`, `phpathcount` (00-platform/03).
 - [ ] Projector: `product_i18n` and `category_i18n` writers; seed changes (prices, category translations); the projection query with `i18n` and `price_overrides` (02-catalog section 3.1).

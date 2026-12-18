@@ -55,3 +55,9 @@ export function formatMoney(amount, code = current) {
   });
   return formatters[code].format(amount * rate);
 }
+
+// The catalog API has already converted the price and returns integer minor units.
+export function formatMinorMoney(amount, currency, locale) {
+  const formatter = new Intl.NumberFormat(locale, { style: 'currency', currency });
+  return formatter.format(amount / 10 ** formatter.resolvedOptions().maximumFractionDigits);
+}

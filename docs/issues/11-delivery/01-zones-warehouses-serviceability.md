@@ -4,8 +4,8 @@ labels: [backend, feature:delivery, valkey, geo, tdd]
 milestone: "M4 Checkout and delivery"
 depends_on: ["00-platform/03-valkey-clients", "00-platform/02-postgres-migrations", "17-global-commerce/01-reference-data-and-config"]
 estimate: 4
-start: 2027-04-12
-due: 2027-04-15
+start: 2027-04-23
+due: 2027-04-28
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [frontend, feature:returns, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["26-returns/04-staff-review-and-receive", "21-staff-console/01-staff-shell"]
 estimate: 2
-start: 2027-10-08
-due: 2027-10-11
+start: 2027-10-27
+due: 2027-10-28
 ---
 ## Context
 

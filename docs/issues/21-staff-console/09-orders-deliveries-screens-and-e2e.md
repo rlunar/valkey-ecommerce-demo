@@ -4,8 +4,8 @@ labels: [frontend, feature:staff-console, feature:checkout, feature:delivery, e2
 milestone: "M6 Complete shop"
 depends_on: ["21-staff-console/01-staff-shell", "21-staff-console/05-order-and-delivery-actions", "21-staff-console/08-coupon-and-ads-screens", "19-storefront-api/06-trending-and-e2e"]
 estimate: 4
-start: 2027-09-14
-due: 2027-09-17
+start: 2027-09-29
+due: 2027-10-04
 ---
 ## Context
 

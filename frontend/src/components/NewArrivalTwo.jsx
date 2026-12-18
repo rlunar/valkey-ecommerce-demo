@@ -1,13 +1,13 @@
 import React from 'react'
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import Slider from 'react-slick';
 import { useCatalogProducts } from '../helper/catalog'
 import { useShop } from '../helper/shop'
 
-const NewArrivalTwo = () => {
+const NewArrivalTwo = ({ product, localePrefix }) => {
     const { addToCart } = useShop();
-    const [params] = useSearchParams();
-    const P = useCatalogProducts('NewArrivalTwo', 7, { relatedTo: params.get('id') });
+    const P = useCatalogProducts('NewArrivalTwo', 7, { relatedTo: product, localePrefix });
+    if (!P.length) return null;
     function SampleNextArrow(props) {
         const { className, onClick } = props;
         return (

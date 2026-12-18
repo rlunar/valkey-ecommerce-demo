@@ -4,8 +4,8 @@ labels: [frontend, feature:reviews, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["22-reviews/03-review-list-and-helpful-votes", "19-storefront-api/01-api-client-and-auth", "19-storefront-api/02-catalog-and-search"]
 estimate: 3
-start: 2027-09-23
-due: 2027-09-27
+start: 2027-10-08
+due: 2027-10-12
 ---
 ## Context
 

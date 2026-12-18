@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront-screens, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["19-storefront-api/02-catalog-and-search", "19-storefront-api/06-trending-and-e2e", "13-recommendations/03-recently-viewed-and-trending-for-you", "13-recommendations/04-personalized-feed", "13-recommendations/06-similar-products", "17-global-commerce/09-frontend-global"]
 estimate: 3
-start: 2027-09-01
-due: 2027-09-03
+start: 2027-09-16
+due: 2027-09-20
 ---
 ## Context
 
@@ -28,7 +28,7 @@ due: 2027-09-03
 
 - [ ] `src/api/adapters/{mock,api}/recs.js`; `src/components/recs/RecommendationRail.jsx` reusing the existing product card.
 - [ ] Home pages: replace the fixed slices in `RecommendedOne.jsx` and `RecentlyViewedOne.jsx`; add "Trending for you" under `TrendingLeaderboard`. Product page: "Similar products" in `ProductDetailsView.jsx`.
-- [ ] Strings in `src/i18n/en.json` and `es.json`.
+- [ ] Strings in the five storefront translation bundles.
 
 ## Acceptance criteria
 

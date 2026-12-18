@@ -4,8 +4,8 @@ labels: [backend, feature:ads, postgres, valkey, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["05-ads/04-impressions-clicks-budget"]
 estimate: 4
-start: 2027-06-11
-due: 2027-06-16
+start: 2027-06-25
+due: 2027-06-30
 ---
 ## Context
 

@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront-screens, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["19-storefront-api/04-checkout-orders-profile", "00-platform/08-notifications-sse", "00-platform/10-notification-consumer"]
 estimate: 3
-start: 2027-09-06
-due: 2027-09-08
+start: 2027-09-21
+due: 2027-09-23
 ---
 ## Context
 
@@ -27,7 +27,7 @@ due: 2027-09-08
 ## Implementation (green)
 
 - [ ] `src/api/adapters/{mock,api}/notifications.js`; `src/components/notifications/{NotificationBell,NotificationList}.jsx`; `useNotificationStream` hook with the lock, channel, visibility and fallback logic.
-- [ ] Bell in `HeaderOne`, `HeaderTwo`, `HeaderThree`; strings in `en.json` and `es.json`.
+- [ ] Bell in `HeaderOne`, `HeaderTwo`, `HeaderThree`; strings in the five storefront translation bundles.
 
 ## Acceptance criteria
 

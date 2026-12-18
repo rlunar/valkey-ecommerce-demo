@@ -4,8 +4,8 @@ labels: [backend, feature:analytics, valkey, observability, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["08-analytics/01-prometheus-multiprocess-system-metrics", "08-analytics/02-analytics-consumer-and-counters", "17-global-commerce/01-reference-data-and-config"]
 estimate: 3
-start: 2027-06-17
-due: 2027-06-21
+start: 2027-07-02
+due: 2027-07-06
 ---
 ## Context
 

@@ -127,12 +127,42 @@ retry_status() { # $1 expected, rest = curl args; CloudFront can take a minute a
   done
   return 1
 }
+retry_body() {
+  local url=$1 expected=$2
+  for _ in $(seq 1 12); do
+    if curl -fsS --max-time 15 "$url" -o "$LOG_DIR/route-response.html" &&
+      cmp -s "$expected" "$LOG_DIR/route-response.html"; then
+      return 0
+    fi
+    sleep 10
+  done
+  return 1
+}
 
 info "Verifying $SITE_URL"
 retry_status 200 "$SITE_URL/" || die "Home page did not return 200."
 ok "Home page is public (200)"
 retry_status 200 "$SITE_URL/shop" || die "Client-side route /shop did not return 200."
 ok "Client-side route /shop serves the app (200)"
+pages=("$FRONTEND_DIR"/build/p/*/index.html)
+if [[ -f ${pages[0]} ]]; then
+  file=${pages[0]}
+  uri=${file#"$FRONTEND_DIR/build"}
+  # Compare the full built page, including the product name and canonical URL.
+  sed "s#http://localhost:4173/#$SITE_URL/#g" "$file" > "$LOG_DIR/expected-product.html"
+  retry_body "$SITE_URL${uri%/index.html}" "$LOG_DIR/expected-product.html" ||
+    die "Product route ${uri%/index.html} did not serve its built HTML."
+  ok "Product route ${uri%/index.html} serves its built HTML"
+fi
+unbuilt=hosting-smoke-unbuilt
+while [[ -f "$FRONTEND_DIR/build/p/$unbuilt/index.html" ]]; do unbuilt+="-x"; done
+curl -fsS "$SITE_URL/index.html" -o "$LOG_DIR/shell.html" || die "Could not read the storefront shell."
+for uri in "/p/$unbuilt" /cart; do
+  retry_body "$SITE_URL$uri" "$LOG_DIR/shell.html" || die "$uri did not serve the storefront shell."
+done
+ok "An unbuilt product and /cart serve the storefront shell"
+retry_status 404 "$SITE_URL/static/hosting-smoke-missing.js" || die "Missing static asset did not return 404."
+ok "Missing static asset returns 404"
 [[ "$(status "http://$SITE_HOST/")" == "301" ]] || die "HTTP did not redirect to HTTPS."
 ok "HTTP redirects to HTTPS (301)"
 

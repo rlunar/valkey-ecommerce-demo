@@ -8,6 +8,8 @@ Shoppers browse the catalog: a category tree with breadcrumbs, product lists fil
 
 PostgreSQL owns products, categories, vendors, brands, images, inventory, translations and per-currency price overrides (`schema.sql`). Reads come from the Valkey read models the projector builds (`product:<uuid>`, `product_i18n:<uuid>`, `category:<uuid>`, `category_i18n:<uuid>`, `vendor:<uuid>`, `category_tree`). Listings run on the shared search index `idx:products` (ADR 0007). Writes go to PostgreSQL and the outbox in one transaction; a write's own response reads PostgreSQL (read-your-writes).
 
+The public vendor directory pages directly through active PostgreSQL vendors ordered by `(name, id)`, counts active products per vendor including zero, and caches each page for 60 seconds. Vendor detail by slug resolves `vendors.slug` in PostgreSQL and then reads the active vendor projection by ID. [Public vendor fields](28-sellers.md#4-api)
+
 The shop serves shoppers anywhere (ADR 0016). Each product has a **base price** in the catalog currency (`CATALOG_CURRENCY`, `INR` for the seed) and a language (`default_locale`). The API shows the price in the viewer's currency: an explicit `product_prices` row when the vendor set one, otherwise the base price converted with the FX rates (17/02). Names and descriptions come from `product_translations` in the viewer's language, falling back to the product's own text. The viewer's currency and locale come from `platform/viewer.py` (17/03): `Context(country, currency, locale, timezone)`.
 
 Out of scope for v1:
@@ -269,6 +271,14 @@ WHERE p.id = :id;
 ### 3.2 Valkey (`valkey-state`)
 
 Keys from the registry (conventions section 6): `product:<uuid>`, `product_i18n:<uuid>`, `category:<uuid>`, `category_i18n:<uuid>`, `vendor:<uuid>` (JSON), `category_tree` (Path Hash), `idx:products` and the per-language `product_<lang>:<uuid>` documents (index and documents owned by 06), `events:product` (outbox stream), `jobs:embed` (07), `stock:<productId>` (read only; owned by 10) and `fx:rates` (read only; written by the `fx-sync` job, 17/02). On `valkey-cache`: `cache:v1:categories:<sha256(query + currency + locale + country)>` for the assembled tree, as the response-cache rule of conventions section 6 says.
+
+#### Public product URLs
+
+The product projector maintains `product_slugs` on `valkey-state`. Each active product contributes one score-0 member made from the stored slug, a literal `|`, and its typed product ID. Neither component contains the delimiter. The slug is immutable on PATCH and shared by every translation. A version-guarded product projection updates the document and sorted-set membership atomically. Draft or archived products lose their member. A rebuild restores membership for a document already at the current version, and a stale event cannot restore an archived route.
+
+For `GET /api/products/by-slug/:slug`, seek the first member at or after the inclusive lower bound `<slug>|` with `ZRANGEBYLEX` and `LIMIT 0 1`. Require an exact match on the entire slug component, then use the existing ID detail reader and check the returned product is active and has the requested slug. Match stored slugs verbatim on reads, including the 20 seeded slugs ending in a hyphen. New writes use the validation in section 7.
+
+For `GET /api/products/slugs`, read the sorted set in byte order, fetching `limit + 1` members. Return up to `limit` rows. If another row exists, encode the last **returned** row as `base64url(json([slug, id]))`. Validate the decoded stored slug and typed product ID, reconstruct the member, and resume strictly after it. This enumerates catalogs larger than the 1,000-result shopping search window. Products published behind a build's cursor remain reachable through the live slug lookup until the next build.
 
 #### Product read model
 
@@ -537,6 +547,10 @@ All IDs are `domain:uuidv7` strings; a malformed or wrong-domain ID is `400 inva
 | GET | `/api/products` | none | `category`, `vendor`, `brand` (repeatable), `attr.color`, `attr.material` (repeatable), `minPrice`, `maxPrice` (minor units of the viewer's currency), `minRating`, `sort` (`newest`\|`price_asc`\|`price_desc`\|`rating`), `limit` 1 to 100 (default 20), `cursor` | `200 {"items":[card...],"nextCursor":"..."\|null,"total":34,"priceFilterApproximate":false}` | `400 invalid_id`, `400 invalid_filter` (`minPrice > maxPrice`, negative), `400 unsupported_filter`, `400 invalid_cursor`, `503 dependency_unavailable` |
 | GET | `/api/products/:id` | none; vendors and admins also see their `draft` products | | `200` product contract without `embedding` and `priceOverrides`: `name`, `shortDescription`, `description`, `features` in the viewer's language, `price` in the viewer's currency, `priceBase` (base currency), `priceSource`, `locale` (the translation used), `inventory: {quantity}` from `stock:<productId>` (section 3.2), plus `breadcrumbs: [{id,name,path}]` root first with localised names | `404 not_found` (missing, archived, or draft for others) |
 | GET | `/api/categories` | none | | `200 [{id,name,slug,icon,path,parentId,children:[...]}]` nested, ordered by `sortOrder` then `name` | `503` |
+| GET | `/api/products/by-slug/:slug` | none | Exact stored slug and the usual viewer context | `200` same localized detail, live inventory and cache headers as the ID endpoint, for active products only | `404 not_found` for unknown, draft or archived products |
+| GET | `/api/products/slugs` | none | `limit` 1–100 (default 20), opaque cursor, optional `include=updatedAt` | `200 {items: [{id, slug}], nextCursor}`, active products only, final cursor `null`. With `include=updatedAt`, each row also carries its stored modification time when available. | `400 invalid_cursor` or `400 invalid_filter` |
+| GET | `/api/vendors` | none | Optional `country`, `limit` and opaque cursor on `(name, id)` | `200 {items, nextCursor}` for active vendors, including those with zero products. Public summary fields and 60 s cache as in [feature 28](28-sellers.md#4-api) | `400 invalid_cursor` |
+| GET | `/api/vendors/:id` | none | Typed vendor ID or stored vendor slug | `200 {id, name, slug, logo, rating, verified, country, joinedAt}` | `404 not_found` for unknown, suspended or archived vendors |
 | GET | `/api/categories/:id/products` | none | as `/api/products` without `category` | as `/api/products`, plus `category: {id,name,path,breadcrumbs}` | `404 not_found` (unknown category), as above |
 | GET | `/api/vendors/:id/products` | none | as `/api/products` without `vendor` | as `/api/products`, plus `vendor: {id,name,slug,logo,rating,verified}` | `404 not_found`, as above |
 | POST | `/api/products` | session, role `vendor` or `admin`, CSRF | `{sku,name,slug?,description,shortDescription,features,categoryId,brandId,defaultLocale?,price:{amount,compareAt?},prices?:{"USD":{amount,compareAt?}},translations?:{"de":{name,shortDescription,description,features}},attributes,tags,status:"draft"\|"active",inventory:{quantity,warehouse},vendorId? (admin only)}`. `price` is in the catalog currency (minor units); `defaultLocale` defaults to `DEFAULT_LOCALE` and is the language of `name` and `description` | `201` product contract read from PostgreSQL (in the catalog currency and `defaultLocale`, with `prices` and `translations` echoed), `Location` header | `400 validation_error` (including `compareAt <= amount`, a translation for `defaultLocale`), `400 unsupported_locale`, `400 unsupported_currency` (a `prices` currency that is disabled or equals the catalog currency), `400 invalid_category`, `403 forbidden` (customer, or vendor passing another `vendorId`), `409 sku_taken` / `409 slug_taken` (unique violation) |
@@ -699,7 +713,7 @@ Vendors cannot un-archive; admins can.
 | Category moved | `ancestorIds` and `categoryPath` of its products are stale | `flask projections rebuild product` after the category migration (v1 has no category API) |
 | `valkey-state` down | Listings, detail, tree fail | `503 dependency_unavailable`; writes to PostgreSQL still work and are projected when Valkey returns |
 | `valkey-cache` down | Category tree assembled on every request (about 50 commands in two round trips) | Cache errors count as misses (100 ms timeout) |
-| PostgreSQL down | Writes fail with `503`; all reads keep working | `/healthz/write` fails, `/healthz/read` passes |
+| PostgreSQL down | Writes, uncached vendor directory pages and vendor slug resolution return `503`. Product reads, categories and vendor detail by ID remain available from Valkey. | `/healthz/write` fails, `/healthz/read` passes |
 | Server cursor expired, lost on restart, or deleted | `FT.CURSOR READ` error `Cursor: not found` | Offset fallback (section 3.2) |
 | A malformed value in a read model (for example a string price) | Under `search.emulate-release 1.3.0` the key is dropped from the index (verified: `hash_indexing_failures` rose, the product was not found) | The projector validates the document against the Pydantic contract before `JSON.SET`; alert on `hash_indexing_failures` increasing |
 | Archived product still in an open cursor | Snapshot row | Dropped after `JSON.MGET` returns `status != active` |
@@ -766,8 +780,8 @@ Write the tests in this order. Integration tests use `valkey/valkey-bundle:9.2-a
 See [`docs/issues/02-catalog/`](../../issues/02-catalog/):
 
 1. [01-product-read-model](../../issues/02-catalog/01-product-read-model.md): projector mapping with `ancestorIds`, `categoryPath`, `filterAttrs`; category tree projection.
-2. [02-catalog-read-api](../../issues/02-catalog/02-catalog-read-api.md): product detail with breadcrumbs, category tree.
-3. [03-listings-with-cursors](../../issues/02-catalog/03-listings-with-cursors.md): `/api/products`, category and vendor listings, filters, cursor pagination.
+2. Product detail by ID or slug, active product slug pagination, and the category tree. [Catalog read API](../../issues/02-catalog/02-catalog-read-api.md)
+3. Filtered product listings, the public vendor directory and vendor detail. [Listings with cursors](../../issues/02-catalog/03-listings-with-cursors.md)
 4. [04-product-writes](../../issues/02-catalog/04-product-writes.md): `POST` and `PATCH` with ownership and outbox.
 5. [05-product-images](../../issues/02-catalog/05-product-images.md): presigned uploads, confirm, image migration script.
 

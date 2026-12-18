@@ -1,11 +1,11 @@
 ---
-title: "[Storefront] Catalog, category pages and header search from /api/products, /api/categories and /api/search"
+title: "[Storefront] Wire product URLs, public vendor pages, category browsing and header search to the API"
 labels: [frontend, feature:storefront, tdd, search]
 milestone: "M3 Search and discovery"
-depends_on: ["19-storefront-api/01-api-client-and-auth", "02-catalog/02-catalog-read-api", "02-catalog/03-listings-with-cursors", "06-full-text-search/03-search-endpoint", "06-full-text-search/05-suggest"]
+depends_on: ["19-storefront-api/01-api-client-and-auth", "30-frontend-platform/03-urls-meta-prerender", "02-catalog/02-catalog-read-api", "02-catalog/03-listings-with-cursors", "06-full-text-search/03-search-endpoint", "06-full-text-search/05-suggest"]
 estimate: 2
-start: 2027-04-08
-due: 2027-04-09
+start: 2027-04-21
+due: 2027-04-22
 ---
 ## Context
 
@@ -14,13 +14,16 @@ due: 2027-04-09
 ## Tests to write first (red)
 
 - [ ] `adapters/catalog.contract.test.js` (mock and API): `listProducts({categoryId, sort, cursor})` returns cards with `{amount, currency}` prices and a `nextCursor`; `getProduct(id)`; `categories()` with breadcrumbs deepest first.
+- [ ] Load a product from a fresh browser visit to `/p/<slug>` after publishing it to the API fixture only. Verify the requested slug, currency, locale and returned stock. An archived slug still in the mock JSON renders the unavailable page on API `404`.
+- [ ] Run the vendor adapter contract against both sources. Page the directory, open a vendor by slug, and use its typed ID to fetch its products. An active vendor with zero products has a detail page with an empty listing.
 - [ ] `ShopSection.test.jsx`: paging follows `nextCursor`; sort by price keeps every product exactly once (no lost ties).
 - [ ] `HeaderSearch.test.jsx`: typing calls `/api/search/suggest` after 200 ms debounce; Enter navigates to `/shop?q=`; results show facets from `/api/search/facets`.
 - [ ] `test_static_fallback_when_api_down`: the catalog shows the static JSON and a banner.
 
 ## Implementation (green)
 
-- [ ] `src/api/adapters/{mock,api}/catalog.js`; `useCatalogProducts` and `useCatalogCategories` read through the adapter.
+- [ ] Have the product `clientLoader` fetch `GET /api/products/by-slug/:slug` directly, so an unbuilt route works without a generated `.data` file. The legacy ID redirect uses `GET /api/products/:id`.
+- [ ] Wire the vendor routes to `GET /api/vendors`, `GET /api/vendors/:id` (slug or typed ID) and `GET /api/vendors/:id/products` (typed ID). In mock mode, look up the stored slugs and map the JSON to the same public response fields. Use the catalog adapter for browse and category reads.
 - [ ] Header search box and suggestions in `HeaderOne`, `HeaderTwo`, `HeaderThree`.
 
 ## Acceptance criteria

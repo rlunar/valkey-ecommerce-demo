@@ -4,8 +4,8 @@ labels: [backend, feature:flash-sales, tdd, valkey, database]
 milestone: "M6 Complete shop"
 depends_on: ["24-flash-sales/04-checkout-deal-gates", "00-platform/07-job-queue"]
 estimate: 2
-start: 2027-10-06
-due: 2027-10-07
+start: 2027-10-25
+due: 2027-10-26
 ---
 ## Context
 

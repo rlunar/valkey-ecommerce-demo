@@ -4,8 +4,8 @@ labels: [backend, feature:trending, valkey, postgres, observability, tdd]
 milestone: "M5 Insights and AI"
 depends_on: ["04-trending/04-sales-leaderboards"]
 estimate: 3
-start: 2027-06-28
-due: 2027-06-30
+start: 2027-07-13
+due: 2027-07-15
 ---
 ## Context
 

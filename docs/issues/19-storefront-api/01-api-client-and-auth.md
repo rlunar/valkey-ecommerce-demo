@@ -2,10 +2,10 @@
 title: "[Storefront] API client, mock/API adapters and sign-in on /api/auth with cookie session and CSRF"
 labels: [frontend, feature:storefront, tdd, security]
 milestone: "M2 Catalog and cart"
-depends_on: ["01-auth/03-login", "01-auth/04-logout-me-refresh"]
+depends_on: ["01-auth/03-login", "01-auth/04-logout-me-refresh", "30-frontend-platform/02-react-router-framework-mode"]
 estimate: 2
-start: 2027-03-11
-due: 2027-03-12
+start: 2027-03-22
+due: 2027-03-23
 ---
 ## Context
 
@@ -21,7 +21,7 @@ due: 2027-03-12
 
 ## Implementation (green)
 
-- [ ] `src/api/client.js`, `src/api/adapters/{mock,api}/auth.js`, `AdapterProvider` chosen by `import.meta.env.VITE_API_MODE`.
+- [ ] `packages/ui/api/apiFetch.ts` (the `orval` mutator) and `packages/ui/api/generated/` (`orval` 8.54, `client: 'fetch'`, from the backend's `openapi.json`; CI fails when it is stale), `app/api/adapters/{mock,api}/auth.ts`, `AdapterProvider` chosen by `import.meta.env.VITE_API_MODE`.
 - [ ] `vite.config.js` dev proxy `/api` → `http://127.0.0.1:8000`.
 - [ ] `helper/auth.js` becomes the mock adapter; components import only the adapter hook.
 

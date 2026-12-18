@@ -4,8 +4,8 @@ labels: [frontend, feature:storefront-screens, tdd, security]
 milestone: "M6 Complete shop"
 depends_on: ["19-storefront-api/02-catalog-and-search", "05-ads/03-ad-selection", "05-ads/04-impressions-clicks-budget", "17-global-commerce/09-frontend-global"]
 estimate: 3
-start: 2027-09-01
-due: 2027-09-03
+start: 2027-09-16
+due: 2027-09-20
 ---
 ## Context
 

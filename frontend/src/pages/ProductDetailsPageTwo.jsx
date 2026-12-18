@@ -2,9 +2,7 @@ import React from "react";
 import Preloader from "../helper/Preloader";
 import ColorInit from "../helper/ColorInit";
 import HeaderTwo from "../components/HeaderTwo";
-import BreadcrumbTwo from "../components/BreadcrumbTwo";
-import ProductDetailsTwo from "../components/ProductDetailsTwo";
-import NewArrivalTwo from "../components/NewArrivalTwo";
+import ProductPageContent from "../components/ProductPageContent";
 import ShippingOne from "../components/ShippingOne";
 import NewsletterOne from "../components/NewsletterOne";
 import FooterTwo from "../components/FooterTwo";
@@ -30,14 +28,7 @@ const ProductDetailsPageTwo = () => {
       {/* HeaderTwo */}
       <HeaderTwo category={true} />
 
-      {/* Breadcrumb */}
-      <BreadcrumbTwo title={"Product Details"} />
-
-      {/* ProductDetailsTwo */}
-      <ProductDetailsTwo />
-
-      {/* NewArrivalTwo */}
-      <NewArrivalTwo />
+      <ProductPageContent />
 
       {/* ShippingOne */}
       <ShippingOne />

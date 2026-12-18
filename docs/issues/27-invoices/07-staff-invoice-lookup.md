@@ -4,8 +4,8 @@ labels: [backend, frontend, feature:invoices, tdd]
 milestone: "M6 Complete shop"
 depends_on: ["27-invoices/03-credit-notes", "27-invoices/05-download-and-orders-page", "21-staff-console/01-staff-shell"]
 estimate: 2
-start: 2027-10-12
-due: 2027-10-13
+start: 2027-10-27
+due: 2027-10-28
 ---
 ## Context
 

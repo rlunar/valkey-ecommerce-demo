@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatPrice } from '../helper/catalog'
+import { formatPrice, productUrl } from '../helper/catalog'
 import { SHIPPING, statusAt, useAccount } from '../helper/orders'
 import { useShop } from '../helper/shop'
 import AccountNav from './AccountNav'
@@ -48,7 +48,7 @@ const OrderHistory = () => {
                         </div>
                         <div className="flex-align gap-12 flex-wrap mb-16">
                             {o.items.map((i) => (
-                                <Link key={i.id} to={`/product-details?id=${encodeURIComponent(i.id)}`} className="flex-align gap-8 bg-gray-50 rounded-8 p-8" title={i.name}>
+                                <Link key={i.id} to={productUrl(i)} className="flex-align gap-8 bg-gray-50 rounded-8 p-8" title={i.name}>
                                     <img src={i.image} alt="" className="w-48 h-48 object-fit-contain rounded-4 bg-white" />
                                     <span className="text-sm text-gray-700">× {i.quantity}</span>
                                 </Link>

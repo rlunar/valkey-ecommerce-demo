@@ -4,8 +4,8 @@ labels: [backend, feature:wishlist-alerts, tdd, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["02-catalog/02-catalog-read-api", "03-cart-coupons/04-guest-cart-merge", "01-auth/03-login", "12-rate-limiting/02-fixed-window-middleware"]
 estimate: 3
-start: 2027-07-12
-due: 2027-07-14
+start: 2027-07-23
+due: 2027-07-27
 ---
 ## Context
 

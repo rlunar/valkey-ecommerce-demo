@@ -110,16 +110,29 @@ All times are UTC in PostgreSQL and the API. "Daily" counters (ad budgets, frequ
 
 ## Launch configuration
 
-Chosen by the owner on 2026-12-02. It is data (`reference-data.sql`, `.env`), so changing it needs no code:
+### Storefront languages and currencies
 
-| Setting | Launch value |
-|---------|--------------|
-| Currencies | EUR, USD, MXN, INR, JPY (EUR is the FX pivot and the reporting currency; USD is the default for unknown viewers; INR is the catalog currency of the seed) |
-| Countries | IN, DE, FR, JP, MX (US needs a tax provider; GB is off because GBP is not a launch currency) |
-| Languages | English (primary, default locale) and Spanish. `ENABLED_LOCALES=en,es`, `SEARCH_LANGUAGES=en,es` (`idx:products` for English, `idx:products_es` for Spanish) |
-| Tax | IN GST 18%, DE VAT 19%, FR VAT 20%, JP 10%, MX IVA 16%, all inclusive (demo values to verify) |
+The storefront offers exactly five choices. Each choice sets the interface language, regional formatting and display currency together. Use the short language code for catalog translations and URL prefixes, and the regional tag for `Intl`, HTML `lang` and `hreflang`.
 
-A locale outside `ENABLED_LOCALES` is never offered: a German visitor gets English until German is enabled. Spanish content for 408 products and 48 categories is produced by a machine-translation job and marked `machine_translated` until reviewed (issue 17/12). In Mexico `es-MX` formats pesos as `$99.50`, which looks like dollars, so the storefront shows the currency code whenever the viewer's currency is not the locale's own.
+| Country | Selector label | Regional tag | Product URL | Currency label | ISO 4217 |
+|---------|----------------|--------------|-------------|----------------|----------|
+| United States | English | `en-US` | `/p/<slug>` | USD | `USD` |
+| Mexico | Español | `es-MX` | `/es/p/<slug>` | MXN | `MXN` |
+| Brazil | Português | `pt-BR` | `/pt/p/<slug>` | BRL | `BRL` |
+| Germany | Deutsch | `de-DE` | `/de/p/<slug>` | EUR | `EUR` |
+| China | 简体中文 | `zh-CN` | `/zh/p/<slug>` | RMB | `CNY` |
+
+One language-and-currency selector shows each native label with its currency, for example **简体中文 · RMB**. Requests, stored money, `Intl.NumberFormat` and structured offers use `CNY` for renminbi. The default is US English and USD. Public URLs identify their pair, including English at the unprefixed URL. Public navigation carries the selected prefix. An unknown language prefix follows the unknown-route policy and is excluded from the sitemap and alternates.
+
+Personal routes such as `/cart` use the saved choice. When migrating a currency-only preference, a supported code selects its matching pair. An obsolete value such as JPY falls back to US English/USD. If an older preference contains conflicting language and currency fields, the supported language determines the pair.
+
+Storefront locale keys are `en,es,pt,de,zh`. Missing catalog translations fall back to English within the chosen storefront. UI labels ship in all five languages. Prices use the selected currency in both the visible page and its structured offer. When the API cannot quote that currency, the page marks the price unavailable and omits the offer until it has a matching quote.
+
+### Catalog and checkout configuration
+
+The seed catalog is priced in INR. EUR is the FX pivot and reporting currency. FX sync must provide rates for the catalog currency and all five display currencies. Delivery eligibility, shipping and destination tax follow the checkout address and the enabled countries in `reference-data.sql`. Choosing Brazilian Portuguese, for example, selects BRL prices without setting a delivery address. [Storefront implementation plan](../features/17-global-commerce.md#512-frontend-plan-issue-1709)
+
+The demo ships to **DE and MX only**, with illustrative inclusive rates of 19% and 16%. **IN, FR and JP are not supported** (owner decision, 2026-12-18): their rows stay in `reference-data.sql` with `enabled = false`, so turning one on later is a data change. INR stays the catalog's base currency for the seed; it is never offered to shoppers. Visitors who pick the US, Brazil or China pair browse and see prices in USD, BRL or CNY but can't check out: the cart shows "We don't deliver to your country yet" before checkout starts, not after the address form. US fulfillment requires a destination tax provider. Search has its own rollout setting, `SEARCH_LANGUAGES=en,es`, with indexes `idx:products` and `idx:products_es`. Catalog translations carry their review status independently of the UI language.
 
 ## Alternatives considered
 

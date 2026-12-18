@@ -37,6 +37,9 @@ function App() {
         <Route exact path='/index-two' element={<HomePageTwo />} />
         <Route exact path='/index-three' element={<HomePageThree />} />
         <Route exact path='/shop' element={<ShopPage />} />
+        {__PRODUCT_LOCALE_PREFIXES__.map((prefix) => (
+          <Route key={prefix} path={prefix + '/p/:slug'} element={<ProductDetailsPageOne locale={prefix.slice(1) || undefined} />} />
+        ))}
         <Route
           exact
           path='/product-details'

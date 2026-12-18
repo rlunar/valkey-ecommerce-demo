@@ -2,10 +2,10 @@
 title: "[CI/CD] deploy.yml: OIDC, cdk deploy, manifests to S3, SSM Run Command deploy, smoke tests, rollback"
 labels: [ci, feature:ci-cd, aws]
 milestone: "M5 Insights and AI"
-depends_on: ["15-ci-cd/02-image-build", "15-ci-cd/03-aws-backend-stack", "15-ci-cd/04-k8s-manifests"]
+depends_on: ["15-ci-cd/02-image-build", "15-ci-cd/03-aws-backend-stack", "15-ci-cd/04-k8s-manifests", "19-storefront-api/02-catalog-and-search", "30-frontend-platform/08-cloudfront-prerender-hosting"]
 estimate: 2
-start: 2027-06-30
-due: 2027-07-01
+start: 2027-07-14
+due: 2027-07-15
 ---
 ## Context
 
@@ -16,11 +16,13 @@ ADR 0012 and [ci-cd.md](../../design/ci-cd.md) sections 5 and 6. GitHub environm
 - [ ] `scripts/smoke.sh` (gum) against the local compose stack: health, product list, search, login, add to cart, remove; non-zero exit on any failure (test with the API stopped).
 - [ ] `deploy/node/deploy.sh` bats tests (or a shellspec suite): refuses a bundle whose SHA-256 doesn't match; stops before `kubectl apply` when the migration Job fails; runs `kubectl rollout undo` when a rollout times out.
 - [ ] The workflow fails when run from a branch other than `main` (environment protection), shown on a throwaway branch.
+- [ ] Build in API mode against a paged catalog and verify a product and a vendor from the final pages in the sitemap and published HTML. Fail a later page request and verify that the prior HTML and route index stay live.
 
 ## Implementation (green)
 
 - [ ] `.github/workflows/deploy.yml`: `configure-aws-credentials` (pinned), `cdk deploy`, `kustomize edit set image ...@<digest>`, upload bundle, `aws ssm send-command`, poll `get-command-invocation`, print the node log.
 - [ ] Pre-deploy Job: `alembic upgrade head`, `flask valkey init`, `flask streams init`, `flask search init`, in that order, before any Deployment changes.
+- [ ] After the backend rollout and smoke tests, build the storefront from its public catalog endpoints and publish it. Use the same publication steps for the nightly catalog refresh. [Frontend deploy sequence](../../design/ci-cd.md#6-frontend-deploys)
 - [ ] `deploy/node/deploy.sh` installed by user data; publishes the k3s OIDC discovery document and JWKS to the `oidc` bucket; first-run installs k3s (`k3s-arm64` + `sha256sum-arm64.txt`), cert-manager, CloudNativePG, Barman Cloud plugin from pinned URLs with checksums.
 - [ ] `docs/runbooks/deploy.md`, `docs/runbooks/rollback.md`, `docs/runbooks/restore.md`.
 

@@ -4,8 +4,8 @@ labels: [backend, feature:invoices, tdd, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["27-invoices/02-issue-on-confirm", "00-platform/08-notifications-sse"]
 estimate: 4
-start: 2027-08-12
-due: 2027-08-17
+start: 2027-08-27
+due: 2027-09-01
 ---
 ## Context
 

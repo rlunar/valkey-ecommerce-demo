@@ -4,8 +4,8 @@ labels: [backend, frontend, feature:flash-sales, tdd, database]
 milestone: "M6 Complete shop"
 depends_on: ["24-flash-sales/01-deal-schema-and-projection", "21-staff-console/01-staff-shell"]
 estimate: 3
-start: 2027-09-28
-due: 2027-09-30
+start: 2027-10-13
+due: 2027-10-15
 ---
 ## Context
 

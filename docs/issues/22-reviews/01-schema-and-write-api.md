@@ -4,8 +4,8 @@ labels: [backend, feature:reviews, tdd, database, valkey]
 milestone: "M6 Complete shop"
 depends_on: ["00-platform/02-postgres-migrations", "00-platform/05-outbox-relay", "01-auth/02-sessions-and-csrf", "02-catalog/02-catalog-read-api", "11-delivery/04-status-changes-and-read-model", "12-rate-limiting/02-fixed-window-middleware", "17-global-commerce/03-viewer-context"]
 estimate: 4
-start: 2027-07-09
-due: 2027-07-14
+start: 2027-07-23
+due: 2027-07-28
 ---
 ## Context
 
