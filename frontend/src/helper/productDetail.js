@@ -1,4 +1,5 @@
 import { loadCatalog } from './catalog';
+import { bundledProductDetail } from './productData.mjs';
 
 async function readBundledProduct(slug, id) {
   const { products, categories, vendors } = await loadCatalog();
@@ -7,18 +8,10 @@ async function readBundledProduct(slug, id) {
   if (slug != null) product = active.find((p) => p.slug === slug);
   else if (id != null) product = active.find((p) => p.id === id);
   else product = active.sort((a, b) => b.popularity - a.popularity)[0];
-  if (!product) return { product: null };
-
-  const breadcrumbs = [];
-  let category = categories.find((c) => c.id === product.categoryId);
-  while (category) {
-    breadcrumbs.unshift(category);
-    category = categories.find((c) => c.id === category.parentId);
-  }
-  return { product, breadcrumbs, vendor: vendors.find((v) => v.id === product.vendorId) };
+  return bundledProductDetail(product, categories, vendors);
 }
 
-export async function loadProductDetail({ slug, id, currency, locale, signal }) {
+export async function loadProductDetail({ slug, id, currency, locale, snapshot, signal }) {
   if (import.meta.env.VITE_API_MODE !== 'api' || (slug == null && id == null)) {
     return readBundledProduct(slug, id);
   }
@@ -34,6 +27,7 @@ export async function loadProductDetail({ slug, id, currency, locale, signal }) 
     if (signal.aborted) throw error;
   }
   if (!response || response.status === 503) {
+    if (snapshot) return { ...snapshot, offline: true };
     const saved = await readBundledProduct(slug, id);
     if (!saved.product) throw new Error("We can't reach the shop right now.");
     return { ...saved, offline: true };

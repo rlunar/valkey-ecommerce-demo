@@ -15,10 +15,11 @@ due: 2027-02-11
 
 - [ ] `routes.test.ts`: `/product-details?id=<id>` redirects to `/p/<slug>`, `/vendor-details?id=` to `/vendors/<slug>`, `/blog-details` to `/blog/<slug>` (table in the feature doc section 4).
 - [ ] `prerender.test.ts` (runs on `build/client`): every product in `public/data/catalog/products.json` has `p/<slug>/index.html` whose `<h1>` is the product name, whose `<link rel=canonical>` is absolute, whose `hreflang` links cover `ENABLED_LOCALES`, and whose JSON-LD parses as a schema.org `Product` with an `Offer` in `USD`; same for categories and vendors.
+- [x] Emit product detail HTML at every product sitemap path in the current Vite build. Verify the final API page, localized detail, the API's returned currency, and failure of a detail request. A local mock build rendered 816 pages in 0.4 s (1.65 s total). A build using local Flask and Valkey produced 818 pages in 3.2 s. [Prerender tests](../../../frontend/seo/product-prerender.test.jsx)
 - [ ] `test_sitemap_lists_every_prerendered_url`: `sitemap.xml` has exactly the prerendered public URLs, each with `<lastmod>`; `robots.txt` disallows `/staff`, `/account`, `/checkout`, `/cart` and points to the sitemap.
 - [x] Verify product sitemap URLs in every enabled locale across cursor pages, including a trailing-hyphen slug on the final page. Fail the build on an unsuccessful or malformed page. [Product sitemap tests](../../../frontend/seo/product-sitemap.test.js)
 - [ ] Stub two pages each of product slugs and vendors. Include a trailing-hyphen product slug and an active vendor with zero products on the final pages. Check their HTML, canonical URLs and sitemap entries in each configured locale. A failed page request fails the API-mode build.
-- [ ] `test_json_ld_escapes_script_close`: a product named `</script><img src=x>` produces JSON-LD that still parses and no extra element.
+- [x] Verify a product name containing a closing script tag remains text in the HTML, JSON-LD and browser snapshot. [Prerender tests](../../../frontend/seo/product-prerender.test.jsx)
 - [ ] `test_personal_routes_are_noindex`: `/cart`, `/checkout`, `/account`, `/orders` render `<meta name=robots content=noindex>` and are not prerendered.
 - [ ] With `/` prerendered, verify a direct request to `/` serves the generated home page from `index.html` and reloading `/cart` serves the root `HydrateFallback` from `__spa-fallback.html`.
 - [ ] `ProductPrice.test.tsx`: the prerendered USD price is replaced by the `clientLoader` price without changing the element's box size (reserved width).

@@ -49,7 +49,7 @@ async function* activeProducts({ apiMode, apiOrigin, publicDir }) {
   } while (cursor !== null);
 }
 
-export async function buildProductSitemaps(options) {
+export async function buildProductSitemaps(options, renderProduct) {
   const { origin, prefixes, publicDir } = options;
   const seenSlugs = new Set();
   const chunks = [];
@@ -61,6 +61,7 @@ export async function buildProductSitemaps(options) {
     }
     if (seenSlugs.has(product.slug)) continue;
     seenSlugs.add(product.slug);
+    if (renderProduct) await renderProduct(product);
     const modified = product.updatedAt ? `<lastmod>${new Date(product.updatedAt).toISOString()}</lastmod>` : '';
     for (const prefix of prefixes) {
       const loc = origin + productUrl(product, prefix);

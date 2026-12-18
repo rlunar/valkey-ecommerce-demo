@@ -15,7 +15,7 @@ Deploys `frontend/build` as a public website: a private S3 bucket served only th
 
 Caching: files under `static/` have hashed names and get `max-age=1 year, immutable`. Everything else gets `no-cache`, so a new deploy shows up on the next page load. Each deploy also invalidates `/*`. Source maps are not uploaded.
 
-The site upload fills in the CloudFront origin in `sitemap.xml`, any numbered sitemap files, and `robots.txt` when the build used the local preview origin. To publish links under a custom storefront origin, set `PUBLIC_BASE_URL` for the frontend build. [Frontend build settings](../frontend/README.md#build-the-product-sitemap)
+The site upload fills in the CloudFront origin in the product HTML, sitemap files and `robots.txt` when the build used the local preview origin. To publish links under a custom storefront origin, set `PUBLIC_BASE_URL` for the frontend build. The current CloudFront function still routes extensionless product requests to the SPA shell. The hosting issue covers serving generated HTML at those URLs. [Frontend build settings](../frontend/README.md#build-the-product-sitemap) · [CloudFront hosting issue](../docs/issues/30-frontend-platform/08-cloudfront-prerender-hosting.md)
 
 `cdk synth` runs [cdk-nag](https://github.com/cdklabs/cdk-nag) (AWS Solutions pack) and fails on any unacknowledged finding. Each acknowledgement in `lib/static-site-stack.ts` states its reason.
 

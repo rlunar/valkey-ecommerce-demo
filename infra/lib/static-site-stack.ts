@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { Aws, CfnOutput, Duration, RemovalPolicy, Stack, Validations, type StackProps } from 'aws-cdk-lib';
+import { Aws, CfnOutput, Duration, IgnoreMode, RemovalPolicy, Stack, Validations, type StackProps } from 'aws-cdk-lib';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
 import * as iam from 'aws-cdk-lib/aws-iam';
@@ -269,23 +269,23 @@ function handler(event) {
 
     // Everything else (index.html, images, fonts, CSS under assets/) keeps its
     // name across releases, so browsers revalidate it on every load.
-    const buildEntries = fs.readdirSync(buildDir);
-    const sitemapFiles = buildEntries.filter(name => name === 'robots.txt' || /^sitemap(?:-\d+)?\.xml$/.test(name));
-    const sitemapAsset = s3deploy.Source.asset(buildDir, {
-      exclude: buildEntries.filter(name => !sitemapFiles.includes(name)),
+    const publicPages = ['robots.txt', 'sitemap.xml', 'sitemap-*.xml', 'p/*/index.html', '*/p/*/index.html'];
+    const pagesAsset = s3deploy.Source.asset(buildDir, {
+      ignoreMode: IgnoreMode.GIT,
+      exclude: ['**', '!**/', ...publicPages.map(pattern => '!/' + pattern)],
     });
     // A first deploy learns its CloudFront origin only after the build. One marker
     // per archive covers all URLs and leaves an explicitly configured public origin intact.
-    const sitemapSource: s3deploy.ISource = {
+    const pagesSource: s3deploy.ISource = {
       bind: (scope, context) => ({
-        ...sitemapAsset.bind(scope, context),
+        ...pagesAsset.bind(scope, context),
         markers: { 'http://localhost:4173/': `https://${this.distribution.distributionDomainName}/` },
       }),
     };
     const shellDeployment = new s3deploy.BucketDeployment(this, 'DeploySiteShell', {
       sources: [
-        s3deploy.Source.asset(buildDir, { exclude: ['static/**', '**/*.map', '.htaccess', '_redirects', ...sitemapFiles] }),
-        sitemapSource,
+        s3deploy.Source.asset(buildDir, { exclude: ['static/**', '**/*.map', '.htaccess', '_redirects', ...publicPages] }),
+        pagesSource,
       ],
       destinationBucket: siteBucket,
       // Keep prune from deleting the bundles uploaded by DeployStaticAssets.

@@ -17,7 +17,7 @@ const ProductDetailsPageOne = ({ locale }) => {
     <>
 
       {/* Preloader */}
-      <Preloader />
+      {!document.getElementById('default-page-meta') && <Preloader />}
 
       {/* ColorInit */}
       <ColorInit color={false} />

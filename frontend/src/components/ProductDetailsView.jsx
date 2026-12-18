@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatCount, formatPrice } from '../helper/catalog'
-import { formatMinorMoney } from '../helper/currency'
+import { formatMinorMoney, formatMoney } from '../helper/currency'
+import { imagePath, productQuantity } from '../helper/productData.mjs'
 import { FREE_DELIVERY_FROM, useShop } from '../helper/shop'
 
 const Stars = ({ value, size = 'text-15' }) => (
@@ -54,15 +55,15 @@ const ProductDetailsView = ({ detail }) => {
 
     const { product, breadcrumbs, vendor, live, offline } = detail
     const images = product.images.map((img, i) => ({
-        src: i === 0 && img.largeUrl ? img.largeUrl : img.url,
-        thumb: img.url,
+        src: imagePath(img, i === 0),
+        thumb: imagePath(img),
         alt: img.alt,
     }))
     const { amount, compareAt } = product.price
     const discount = compareAt ? Math.round((1 - amount / compareAt) * 100) : 0
-    const stock = live ? product.inventory.quantity : shop.available(product.id)
-    const shopEnabled = !live && !offline
-    const displayPrice = (value) => live ? formatMinorMoney(value, product.price.currency, detail.locale) : formatPrice(value)
+    const stock = live || detail.snapshot ? productQuantity(product, live) : shop.available(product.id)
+    const shopEnabled = !live && !offline && !detail.snapshot
+    const displayPrice = (value) => live ? formatMinorMoney(value, product.price.currency, detail.locale) : formatMoney(value, detail.currency)
     const inCart = shop.cart[product.id] ?? 0
     const canAdd = Math.max(0, stock - inCart)
     const wished = shop.inWishlist(product.id)
@@ -153,7 +154,7 @@ const ProductDetailsView = ({ detail }) => {
                                     <p className="text-gray-700">{product.shortDescription}</p>
                                     <div className="mt-32 flex-align flex-wrap gap-32">
                                         <div className="flex-align gap-8">
-                                            <h4 className="mb-0">{displayPrice(amount)}</h4>
+                                            <h4 className="mb-0" style={{ minInlineSize: '9ch', fontVariantNumeric: 'tabular-nums' }}>{displayPrice(amount)}</h4>
                                             {compareAt && (
                                                 <span className="text-md text-gray-500 text-decoration-line-through">{displayPrice(compareAt)}</span>
                                             )}
@@ -171,7 +172,7 @@ const ProductDetailsView = ({ detail }) => {
                                             <span className={`w-32 h-32 bg-white flex-center rounded-circle box-shadow-xl ${stock ? 'text-main-600' : 'text-danger-600'}`}>
                                                 <i className={stock ? 'ph-fill ph-package' : 'ph-fill ph-prohibit'} />
                                             </span>
-                                            <h6 className="text-md mb-0 fw-bold text-gray-900">
+                                            <h6 className="text-md mb-0 fw-bold text-gray-900" style={{ minInlineSize: '16ch' }}>
                                                 {stock == null ? 'Stock unavailable' : !stock ? 'Out of stock' : lowStock ? `Only ${stock} left` : 'In stock'}
                                             </h6>
                                         </div>

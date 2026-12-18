@@ -21,3 +21,9 @@ For live product details, start the catalog API, set `VITE_API_MODE=api` in `fro
 1. Set `PUBLIC_BASE_URL` in `frontend/.env` to the public storefront origin. Local preview defaults to `http://localhost:4173`. The CDK upload replaces that preview origin with the assigned CloudFront origin.
 2. Run `npm run build`. Mock mode reads active products from the bundled catalog. API mode reads every page of `/api/products/slugs` from the storefront origin, or from `http://127.0.0.1:8000` when using local defaults. A failed catalog page fails the build.
 3. Open `build/sitemap.xml`. It lists each stored slug at the default locale's `/p/<slug>` and under each other enabled locale. The router and sitemap use the same `DEFAULT_LOCALE` and `ENABLED_LOCALES` settings. Entries use the catalog's `updatedAt` for `lastmod` when available. Large catalogs produce a sitemap index and numbered files. `build/robots.txt` points crawlers to the sitemap.
+
+### Preview prerendered product pages
+
+Run `npm run preview` after the production build and open a product URL directly. The build writes a detail `index.html` for every product URL in the sitemap. With JavaScript disabled, the page displays the product name, images, price and availability. Its head includes an absolute canonical URL, links to the other locale versions, Open Graph metadata, and a schema.org Product offer.
+
+In API mode, the build requests each product by its stored slug in the route locale and `DEFAULT_CURRENCY` (default `USD`). The HTML and offer use the currency returned by the API, including its base-currency fallback. In mock mode the build uses the bundled prices and demo exchange rates. After JavaScript starts, the storefront refreshes price and stock for the viewer before enabling any supported cart actions.

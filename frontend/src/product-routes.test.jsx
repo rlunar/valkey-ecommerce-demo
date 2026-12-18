@@ -75,6 +75,31 @@ test('a newly published product loads by slug from the API with its own price, s
   expect(within(container.querySelector('.breadcrumb')).getByRole('link', { name: 'Reading lamps' })).toBeInTheDocument();
 });
 
+test('a prerendered offer stays visible until fresh detail arrives and is cleared when the product is archived', async () => {
+  const pathname = '/p/' + fresh.slug;
+  const data = document.createElement('script');
+  data.id = 'product-snapshot';
+  data.type = 'application/json';
+  data.textContent = JSON.stringify({ pathname, detail: {
+    snapshot: true, live: true, locale: 'en', currency: 'USD', product: fresh, breadcrumbs: fresh.breadcrumbs,
+  } });
+  document.body.append(data);
+  let finish;
+  const response = new Promise((resolve) => { finish = resolve; });
+  try {
+    openProduct(pathname, () => response);
+    expect(screen.getByRole('heading', { name: fresh.name })).toBeInTheDocument();
+    expect(screen.getByText('$12.99')).toBeInTheDocument();
+    expect(document.head.querySelector('link[rel=canonical]').getAttribute('href')).toBe(window.location.origin + pathname);
+    await act(() => { finish({ status: 404, ok: false }); });
+    expect(await screen.findByText("We couldn't find that product")).toBeInTheDocument();
+    expect(document.head.querySelector('link[rel=canonical]')).toBeNull();
+    expect(document.head.querySelector('script[type="application/ld+json"]')).toBeNull();
+  } finally {
+    data.remove();
+  }
+});
+
 test('an API 404 hides a product that is still in the bundled catalog', async () => {
   const robots = document.createElement('meta');
   robots.name = 'robots';
